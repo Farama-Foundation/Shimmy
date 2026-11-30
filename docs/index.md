@@ -4,7 +4,7 @@ firstpage:
 lastpage:
 ---
 
-```{project-logo} _static/img/shimmy-text.png
+```{project-logo} _static/img/shimmy-text-transparent.png
 :alt: Shimmy Logo
 :class: farama-black-logo-invert
 ```
