@@ -53,7 +53,7 @@ class DmControlCompatibilityV0(gymnasium.Env[ObsType, np.ndarray], EzPickle):
 
     metadata = {
         "render_modes": ["human", "rgb_array", "depth_array", "multi_camera"],
-        "render_fps": 10,  # this value is updated to use the `env.control_timesteps() * 1000`
+        "render_fps": 10,  # this value is updated to use `round(1 / env.control_timestep(), 3)`
     }
 
     def __init__(
@@ -79,7 +79,8 @@ class DmControlCompatibilityV0(gymnasium.Env[ObsType, np.ndarray], EzPickle):
         EzPickle.__init__(self, env, render_mode, render_kwargs)
         self._env: Any = env
         self.env_type = self._find_env_type(env)
-        self.metadata["render_fps"] = self._env.control_timestep() * 1000
+        self.metadata = self.metadata.copy()
+        self.metadata["render_fps"] = round(1 / self._env.control_timestep(), 3)
 
         self.observation_space = dm_spec2gym_space(env.observation_spec())
         self.action_space = dm_spec2gym_space(env.action_spec())
