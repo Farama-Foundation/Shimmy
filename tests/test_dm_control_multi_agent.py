@@ -1,11 +1,13 @@
 """Tests the multi-agent dm-control soccer environment."""
 
 import pickle
+from typing import cast
 
 import dm_env
 import numpy as np
 import pytest
 from dm_control.locomotion import soccer as dm_soccer
+from gymnasium.spaces import Box
 from gymnasium.utils.env_checker import data_equivalence
 from pettingzoo.test import parallel_api_test
 
@@ -205,6 +207,8 @@ def test_time_limit_truncates():
         team_size=2, time_limit=1.0, terminate_on_goal=False, render_mode=None
     )
     env.reset(seed=42)
+    terminations = truncations = {}
+
     while env.agents:
         actions = {agent: env.action_space(agent).sample() for agent in env.agents}
         _, _, terminations, truncations, _ = env.step(actions)
@@ -222,10 +226,13 @@ def test_goal_terminates():
 
     # Keep the ball just behind a goal line until the arena detects a goal.
     behind_goal_line = [-(soccer_env.task.arena.size[0] + 0.5), 0.0, 0.5]
+    terminations = truncations = {}
+
     for _ in range(100):
         soccer_env.task.ball.set_pose(soccer_env.physics, position=behind_goal_line)
         actions = {
-            agent: np.zeros_like(env.action_space(agent).low) for agent in env.agents
+            agent: np.zeros_like(cast(Box, env.action_space(agent)).low)
+            for agent in env.agents
         }
         _, _, terminations, truncations, _ = env.step(actions)
         if not env.agents:
