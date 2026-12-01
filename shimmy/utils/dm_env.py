@@ -4,9 +4,8 @@ from __future__ import annotations
 
 import copy
 from collections import OrderedDict
-from typing import Any
+from typing import Any, cast
 
-import dm_env
 import gymnasium
 import numpy as np
 from dm_env.specs import Array, BoundedArray, DiscreteArray
@@ -88,7 +87,9 @@ def dm_obs2gym_obs(obs) -> np.ndarray | dict[str, Any]:
         return np.asarray(obs)
 
 
-def dm_env_step2gym_step(timestep) -> tuple[Any, float, bool, bool, dict[str, Any]]:
+def dm_env_step2gym_step(
+    timestep,
+) -> tuple[Any, float, bool, bool, dict[str, Any]]:
     """Converts a dm_env timestep to the required return info from Gymnasium step() function.
 
     Args:
@@ -130,7 +131,7 @@ def dm_env_step2gym_step(timestep) -> tuple[Any, float, bool, bool, dict[str, An
 
     return (
         obs,
-        reward,
+        cast(float, reward),
         terminated,
         truncated,
         info,
