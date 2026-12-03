@@ -364,3 +364,32 @@ def test_shape_one_by_two_reward_raises_type_error():
     )
     with pytest.raises(TypeError, match="Gymnasium only supports scalar reward"):
         dm_env_step2gym_step(ts)
+
+
+@pytest.mark.parametrize(
+    "env_id, expected_fps",
+    [
+        ("dm_control/cartpole-balance-v0", 100.0),
+        ("dm_control/walker-walk-v0", 40.0),
+        ("dm_control/swimmer-swimmer6-v0", 33.333),
+    ],
+)
+def test_render_fps_matches_control_timestep(env_id, expected_fps):
+    """`metadata['render_fps']` should match `round(1 / control_timestep(), 3)`."""
+    env = gym.make(env_id)
+    try:
+        assert env.metadata["render_fps"] == expected_fps
+    finally:
+        env.close()
+
+
+def test_render_fps_metadata_not_shared_across_instances():
+    """Updating `render_fps` on a new instance must not mutate an existing env's metadata."""
+    env_fast = gym.make("dm_control/cartpole-balance-v0")
+    env_slow = gym.make("dm_control/walker-walk-v0")
+    try:
+        assert env_fast.metadata["render_fps"] == 100.0
+        assert env_slow.metadata["render_fps"] == 40.0
+    finally:
+        env_fast.close()
+        env_slow.close()
