@@ -13,7 +13,7 @@ To install `shimmy` and required dependencies:
 pip install shimmy[android-env]
 ```
 
-You will additionally need a working Android Emulator and an AndroidEnv task `.textproto` file — see [the AndroidEnv documentation](https://github.com/google-deepmind/android_env/tree/main/docs) for setup instructions.
+You will additionally need a working Android Emulator and an AndroidEnv task `.textproto` file — see [the AndroidEnv documentation](https://github.com/google-deepmind/android_env/tree/gh-pages/docs) for setup instructions.
 
 We also provide a [Dockerfile](https://github.com/Farama-Foundation/Shimmy/blob/main/bin/android_env.Dockerfile) for the Shimmy side of the dependency tree:
 

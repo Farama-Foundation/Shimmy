@@ -78,14 +78,14 @@ env.close()
 
 
 ### Conversion
-Environments loaded as [`ParallelEnv`](https://pettingzoo.farama.org/api/parallel/) can be converted to [`AECEnv`](https://pettingzoo.farama.org/api/aec/) using [`parallel_to_aec`](https://pettingzoo.farama.org/api/pz_wrappers/#parallel-to-aec).
+Environments loaded as [`ParallelEnv`](https://pettingzoo.farama.org/api/parallel/) can be converted to [`AECEnv`](https://pettingzoo.farama.org/api/aec/) using [`parallel_to_aec`](https://pettingzoo.farama.org/api/wrappers/pz_wrappers/#parallel-to-aec).
 
-Environments loaded as [`AECEnv`](https://pettingzoo.farama.org/api/aec/) can be converted to [`ParallelEnv`](https://pettingzoo.farama.org/api/parallel/) using [`parallel_to_aec`](https://pettingzoo.farama.org/api/pz_wrappers/#parallel-to-aec)
+Environments loaded as [`AECEnv`](https://pettingzoo.farama.org/api/aec/) can be converted to [`ParallelEnv`](https://pettingzoo.farama.org/api/parallel/) using [`parallel_to_aec`](https://pettingzoo.farama.org/api/wrappers/pz_wrappers/#parallel-to-aec)
 * Note: this conversion makes the following assumptions about the underlying environment:
   1. The environment steps in a cycle, i.e. it steps through every live agent in order.
   2. The environment does not update the observations of the agents except at the end of a cycle.
 
-For more information, see [PettingZoo Wrappers](https://pettingzoo.farama.org/api/pz_wrappers/).
+For more information, see [PettingZoo Wrappers](https://pettingzoo.farama.org/api/wrappers/pz_wrappers/).
 
 
 
