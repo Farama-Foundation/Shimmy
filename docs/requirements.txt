@@ -6,3 +6,5 @@ moviepy
 pygame==2.3.0
 sphinxext-opengraph
 sphinx_github_changelog
+sphinx-sitemap>=2.6
+sphinx-markdown-builder>=0.6
