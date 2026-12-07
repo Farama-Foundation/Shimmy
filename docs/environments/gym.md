@@ -27,7 +27,7 @@ pip install shimmy[gym-v21]
 ```{eval-rst}
 .. note::
 
-    For more information about compatibility with Gym, see https://gymnasium.farama.org/content/gym_compatibility/.
+    For more information about compatibility with Gym, see https://gymnasium.farama.org/introduction/migration_guide/#compatibility-helpers.
 ```
 
 ## Usage
