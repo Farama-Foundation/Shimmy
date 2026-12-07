@@ -111,7 +111,7 @@ html_favicon = "_static/img/shimmy.svg"
 html_theme_options = {
     "light_logo": "img/shimmy.svg",
     "dark_logo": "img/shimmy-white.svg",
-    "gtag": "G-07SGW5KKJF",
+    "gtag": "G-6M2BN6YX3X",
     "versioning": True,
     "source_repository": "https://github.com/Farama-Foundation/Shimmy/",
     "source_branch": "main",
