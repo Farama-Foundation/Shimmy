@@ -5,7 +5,11 @@
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.8140744-blue)](https://doi.org/10.5281/zenodo.8140744)
 
 <p align="center">
-    <a href = "https://shimmy.farama.org/" target = "_blank"><img src="https://raw.githubusercontent.com/Farama-Foundation/Shimmy/main/readme-logo-grey.png" width="500px"/> </a>
+    <a href = "https://shimmy.farama.org/" target = "_blank"><picture>
+      <source media="(prefers-color-scheme: dark)" srcset="docs/_static/img/shimmy-text-transparent-white.png">
+      <source media="(prefers-color-scheme: light)" srcset="docs/_static/img/shimmy-text-transparent.png">
+      <img alt="Shimmy" src="https://raw.githubusercontent.com/Farama-Foundation/Shimmy/main/docs/_static/img/shimmy-text-transparent.png" width="500px">
+    </picture> </a>
 </p>
 
 Shimmy is an API conversion tool providing [Gymnasium](https://github.com/farama-Foundation/gymnasium) and [PettingZoo](https://github.com/farama-Foundation/pettingZoo/) bindings for popular external reinforcement learning environments.
