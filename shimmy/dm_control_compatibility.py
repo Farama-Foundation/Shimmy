@@ -78,6 +78,7 @@ class DmControlCompatibilityV0(gymnasium.Env[ObsType, np.ndarray], EzPickle):
         """
         EzPickle.__init__(self, env, render_mode, render_kwargs)
         self._env: Any = env
+        self._closed = False
         self.env_type = self._find_env_type(env)
         self.metadata = self.metadata.copy()
         self.metadata["render_fps"] = round(1 / self._env.control_timestep(), 3)
@@ -184,7 +185,11 @@ class DmControlCompatibilityV0(gymnasium.Env[ObsType, np.ndarray], EzPickle):
             return frame
 
     def close(self):
-        """Closes the environment."""
+        """Closes the environment; a second call has no effect."""
+        if self._closed:
+            return
+        self._closed = True
+
         self._env.physics.free()
         self._env.close()
 

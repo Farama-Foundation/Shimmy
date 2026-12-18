@@ -149,6 +149,7 @@ class DmControlMultiAgentCompatibilityV0(ParallelEnv, EzPickle):
         elif env is not None:
             self._env = env
 
+        self._closed = False
         self.render_mode = render_mode
 
         # get action and observation specs first
@@ -218,8 +219,12 @@ class DmControlMultiAgentCompatibilityV0(ParallelEnv, EzPickle):
     def close(self):
         """close.
 
-        Closes the environment.
+        Closes the environment; a second call has no effect.
         """
+        if self._closed:
+            return
+        self._closed = True
+
         assert self._env.physics is not None
         self._env.physics.free()
         self._env.close()

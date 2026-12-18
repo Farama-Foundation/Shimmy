@@ -393,3 +393,22 @@ def test_render_fps_metadata_not_shared_across_instances():
     finally:
         env_fast.close()
         env_slow.close()
+
+
+@pytest.mark.parametrize(
+    "env_id",
+    ["dm_control/cartpole-balance-v0", "dm_control/reach_site_features-v0"],
+)
+def test_close_twice(env_id):
+    """Closing an environment that is already closed must have no effect."""
+    env = gym.make(env_id)
+    env.reset(seed=0)
+    env.close()
+    env.close()
+
+
+def test_close_inside_context_manager():
+    """Leaving a `with` block must not fail after an explicit `close`."""
+    with gym.make("dm_control/reach_site_features-v0") as env:
+        env.reset(seed=0)
+        env.close()
