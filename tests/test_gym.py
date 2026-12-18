@@ -1,5 +1,7 @@
 """Tests that gym compatibility environment work as expected."""
 
+import copy
+import pickle
 import warnings
 
 import gym as openai_gym
@@ -155,3 +157,25 @@ def test_convert_graph_space_without_edge_space():
     sample = converted.sample()
     assert sample in converted
     assert sample.edges is None
+
+
+@pytest.mark.parametrize("env_class", [GymV21CompatibilityV0, GymV26CompatibilityV0])
+@pytest.mark.parametrize(
+    "clone",
+    [
+        copy.copy,
+        copy.deepcopy,
+        lambda env: pickle.loads(pickle.dumps(env)),
+    ],
+    ids=["copy", "deepcopy", "pickle"],
+)
+def test_compatibility_copy_and_pickle(env_class, clone):
+    """Tests that a compatibility environment can be copied and pickled."""
+    env = env_class(env=EnvWithData())
+    cloned = clone(env)
+
+    assert type(cloned) is env_class
+    assert cloned.observation_space == env.observation_space
+    assert cloned.action_space == env.action_space
+    # Attributes still forward to the wrapped environment of the clone.
+    assert cloned.data == 123
