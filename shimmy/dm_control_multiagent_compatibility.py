@@ -106,7 +106,17 @@ class DmControlMultiAgentCompatibilityV0(ParallelEnv, EzPickle):
             walker_type (Optional[dm_soccer.WalkerType]): specify walker type (BOXHEAD, ANT, or HUMANOID) [DM CONTROL ARG]
             render_mode (Optional[str]): rendering mode
         """
-        EzPickle.__init__(self, env=env, render_mode=render_mode)
+        EzPickle.__init__(
+            self,
+            env=env,
+            team_size=team_size,
+            time_limit=time_limit,
+            disable_walker_contacts=disable_walker_contacts,
+            enable_field_box=enable_field_box,
+            terminate_on_goal=terminate_on_goal,
+            walker_type=walker_type,
+            render_mode=render_mode,
+        )
         ParallelEnv.__init__(self)
 
         DM_CONTROL_ARGS = [

@@ -1,5 +1,6 @@
 """Tests the multi-agent dm-control soccer environment."""
 
+import copy
 import pickle
 from typing import cast
 
@@ -242,6 +243,30 @@ def test_goal_terminates():
     assert all(terminations.values())
     assert not any(truncations.values())
     env.close()
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        dict(team_size=1, time_limit=2.0),
+        dict(team_size=1, time_limit=2.0, walker_type=dm_soccer.WalkerType.ANT),
+    ],
+)
+def test_pickle_env_from_arguments(kwargs):
+    """Tests that an environment loaded from arguments survives pickle and deepcopy, which rebuild it from its constructor arguments."""
+    env1 = DmControlMultiAgentCompatibilityV0(render_mode=None, **kwargs)
+
+    for env2 in (pickle.loads(pickle.dumps(env1)), copy.deepcopy(env1)):
+        assert env2.possible_agents == env1.possible_agents
+        for agent in env1.possible_agents:
+            assert env2.action_space(agent) == env1.action_space(agent)
+            assert env2.observation_space(agent) == env1.observation_space(agent)
+
+        env2.reset(seed=42)
+        actions = {agent: env2.action_space(agent).sample() for agent in env2.agents}
+        env2.step(actions)
+        env2.close()
+    env1.close()
 
 
 @pytest.mark.skip(reason="Cannot pickle weakref objects used in dm_soccer envs.")
