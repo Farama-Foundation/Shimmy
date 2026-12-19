@@ -1,7 +1,7 @@
-sphinx
+sphinx>=9
 sphinx-autobuild
 myst-parser
-celshast
+celshast>=0.0.4
 moviepy
 pygame==2.3.0
 sphinxext-opengraph
