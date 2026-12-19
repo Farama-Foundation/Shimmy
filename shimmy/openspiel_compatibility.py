@@ -45,7 +45,7 @@ class OpenSpielCompatibilityV0(pz.AECEnv, EzPickle):
             render_mode (Optional[str]): rendering mode
             config (Optional[dict]): PySpiel config
         """
-        EzPickle.__init__(self, env, game_name, render_mode)
+        EzPickle.__init__(self, env, game_name, render_mode, config)
         super().__init__()
 
         self.config = config
