@@ -5,10 +5,11 @@ from __future__ import annotations
 from typing import Any
 
 from shimmy.openai_gym_compatibility import GymV21CompatibilityV0, GymV26CompatibilityV0
-from shimmy.registration import register_gymnasium_envs
+from shimmy.registration import register_gymnasium_envs, register_pettingzoo_envs
 
 # this registers the environments on `import shimmy`
 register_gymnasium_envs()
+register_pettingzoo_envs()
 
 
 class NotInstallClass:

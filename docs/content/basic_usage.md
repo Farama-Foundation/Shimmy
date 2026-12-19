@@ -77,6 +77,21 @@ env.close()
 ```
 
 
+### Using `pettingzoo.make`
+With PettingZoo 1.27 or later, `import shimmy` also registers both environments in the PettingZoo registry:
+
+```python
+import pettingzoo
+import shimmy  # noqa: F401, registers the environments
+
+env = pettingzoo.make("aec", "open_spiel/compatibility-env-v0", game_name="backgammon")
+env = pettingzoo.make("parallel", "dm_control/multi-agent-compatibility-env-v0", team_size=2)
+```
+
+Keyword arguments are passed to `OpenSpielCompatibilityV0` and `DmControlMultiAgentCompatibilityV0`.
+An environment is only registered when its dependencies are installed.
+
+
 ### Conversion
 Environments loaded as [`ParallelEnv`](https://pettingzoo.farama.org/api/parallel/) can be converted to [`AECEnv`](https://pettingzoo.farama.org/api/aec/) using [`parallel_to_aec`](https://pettingzoo.farama.org/api/wrappers/pz_wrappers/#parallel-to-aec).
 
