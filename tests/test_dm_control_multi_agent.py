@@ -309,3 +309,22 @@ def test_pickle(config):
         assert data_equivalence(infos1, infos2), "Incorrect infos"
     env1.close()
     env2.close()
+
+
+def test_make_from_pettingzoo_registry():
+    """Tests that `import shimmy` registers the soccer environment for `pettingzoo.make`."""
+    pettingzoo = pytest.importorskip("pettingzoo")
+    if not hasattr(pettingzoo, "make"):
+        pytest.skip("PettingZoo has no environment registry before 1.27")
+
+    import shimmy  # noqa: F401
+
+    env = pettingzoo.make(
+        "parallel",
+        "dm_control/multi-agent-compatibility-env-v0",
+        team_size=2,
+        time_limit=10.0,
+    )
+    assert isinstance(env, DmControlMultiAgentCompatibilityV0)
+    parallel_api_test(env)
+    env.close()
