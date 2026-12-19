@@ -142,6 +142,8 @@ A wrapper which converts old-style envs to valid modern envs.
 
 Some information may be lost in the conversion, so we recommend updating your environment.
 
+#### gym_env *: [LegacyV21Env](#shimmy.openai_gym_compatibility.LegacyV21Env)*
+
 #### reset(seed: int | None = None, options: dict | None = None) → tuple[ObsType, dict]
 
 Resets the environment.
