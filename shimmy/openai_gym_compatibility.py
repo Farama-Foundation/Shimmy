@@ -318,7 +318,8 @@ def _convert_space(space: gym.Space) -> gymnasium.Space:
     elif isinstance(space, gym.spaces.Tuple):
         return Tuple(spaces=tuple(map(_convert_space, space.spaces)))
     elif isinstance(space, gym.spaces.Dict):
-        return Dict(spaces={k: _convert_space(v) for k, v in space.spaces.items()})
+        # Gymnasium sorts mappings, which can change the order of flattened features.
+        return Dict(spaces=[(k, _convert_space(v)) for k, v in space.spaces.items()])
     elif isinstance(space, gym.spaces.Sequence):
         return Sequence(space=_convert_space(space.feature_space))
     elif isinstance(space, gym.spaces.Graph):
