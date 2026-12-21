@@ -87,6 +87,11 @@ class GymV26CompatibilityV0(gymnasium.Env[ObsType, ActType]):
 
     def __getattr__(self, item: str):
         """Gets an attribute that only exists in the base environments."""
+        if item == "gym_env":
+            # `gym_env` is unset on a fresh instance, e.g. during copy or unpickling.
+            raise AttributeError(
+                f"'{type(self).__name__}' object has no attribute {item!r}"
+            )
         return getattr(self.gym_env, item)
 
     def reset(
@@ -209,6 +214,11 @@ class GymV21CompatibilityV0(gymnasium.Env[ObsType, ActType]):
 
     def __getattr__(self, item: str):
         """Gets an attribute that only exists in the base environments."""
+        if item == "gym_env":
+            # `gym_env` is unset on a fresh instance, e.g. during copy or unpickling.
+            raise AttributeError(
+                f"'{type(self).__name__}' object has no attribute {item!r}"
+            )
         return getattr(self.gym_env, item)
 
     def reset(

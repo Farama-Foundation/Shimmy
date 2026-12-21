@@ -9,7 +9,7 @@ import dm_env
 import gymnasium as gym
 import numpy as np
 import pytest
-from dm_control import composer
+from dm_control import composer, manipulation
 from dm_control.suite.wrappers import (
     action_noise,
     action_scale,
@@ -253,6 +253,39 @@ def test_dm_control_wrappers(
     env.close()
 
 
+@pytest.mark.parametrize(
+    "wrapper_fn",
+    (
+        lambda x: action_scale.Wrapper(x, minimum=-1, maximum=1),
+        lambda x: pixels.Wrapper(
+            x,
+            pixels_only=False,
+            render_kwargs=dict(width=32, height=32, camera_id=0),
+        ),
+    ),
+    ids=["action scale", "pixels"],
+)
+def test_wrapped_composer_seeding(wrapper_fn):
+    """Test that `reset(seed)` reaches a composer env inside dm-control wrappers."""
+    env = DmControlCompatibilityV0(wrapper_fn(manipulation.load("reach_site_features")))
+    actions = [env.action_space.sample() for _ in range(5)]
+
+    def rollout(seed):
+        obs, _ = env.reset(seed=seed)
+        observations = [obs]
+        for action in actions:
+            observations.append(env.step(action)[0])
+        return observations
+
+    first, second = rollout(seed=42), rollout(seed=42)
+    for obs_1, obs_2 in zip(first, second):
+        assert data_equivalence(obs_1, obs_2)
+
+    assert not data_equivalence(first[0], rollout(seed=43)[0])
+
+    env.close()
+
+
 @pytest.mark.parametrize("dtype", [np.int32, np.int64])
 def test_discrete_array_keeps_its_dtype(dtype):
     """A converted `DiscreteArray` must report the dtype the spec asked for.
@@ -393,3 +426,22 @@ def test_render_fps_metadata_not_shared_across_instances():
     finally:
         env_fast.close()
         env_slow.close()
+
+
+@pytest.mark.parametrize(
+    "env_id",
+    ["dm_control/cartpole-balance-v0", "dm_control/reach_site_features-v0"],
+)
+def test_close_twice(env_id):
+    """Closing an environment that is already closed must have no effect."""
+    env = gym.make(env_id)
+    env.reset(seed=0)
+    env.close()
+    env.close()
+
+
+def test_close_inside_context_manager():
+    """Leaving a `with` block must not fail after an explicit `close`."""
+    with gym.make("dm_control/reach_site_features-v0") as env:
+        env.reset(seed=0)
+        env.close()

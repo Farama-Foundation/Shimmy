@@ -1,5 +1,7 @@
 """Tests that gym compatibility environment work as expected."""
 
+import copy
+import pickle
 import warnings
 from collections import OrderedDict
 
@@ -176,3 +178,25 @@ def test_convert_dict_space_preserves_flatten_order():
         gymnasium.spaces.utils.flatten(converted, obs),
         openai_gym.spaces.utils.flatten(space, obs),
     )
+
+
+@pytest.mark.parametrize("env_class", [GymV21CompatibilityV0, GymV26CompatibilityV0])
+@pytest.mark.parametrize(
+    "clone",
+    [
+        copy.copy,
+        copy.deepcopy,
+        lambda env: pickle.loads(pickle.dumps(env)),
+    ],
+    ids=["copy", "deepcopy", "pickle"],
+)
+def test_compatibility_copy_and_pickle(env_class, clone):
+    """Tests that a compatibility environment can be copied and pickled."""
+    env = env_class(env=EnvWithData())
+    cloned = clone(env)
+
+    assert type(cloned) is env_class
+    assert cloned.observation_space == env.observation_space
+    assert cloned.action_space == env.action_space
+    # Attributes still forward to the wrapped environment of the clone.
+    assert cloned.data == 123

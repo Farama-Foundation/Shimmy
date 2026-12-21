@@ -78,6 +78,7 @@ class DmControlCompatibilityV0(gymnasium.Env[ObsType, np.ndarray], EzPickle):
         """
         EzPickle.__init__(self, env, render_mode, render_kwargs)
         self._env: Any = env
+        self._closed = False
         self.env_type = self._find_env_type(env)
         self.metadata = self.metadata.copy()
         self.metadata["render_fps"] = round(1 / self._env.control_timestep(), 3)
@@ -184,7 +185,11 @@ class DmControlCompatibilityV0(gymnasium.Env[ObsType, np.ndarray], EzPickle):
             return frame
 
     def close(self):
-        """Closes the environment."""
+        """Closes the environment; a second call has no effect."""
+        if self._closed:
+            return
+        self._closed = True
+
         self._env.physics.free()
         self._env.close()
 
@@ -197,14 +202,21 @@ class DmControlCompatibilityV0(gymnasium.Env[ObsType, np.ndarray], EzPickle):
         if self.env_type is EnvType.RL_CONTROL:
             return self._env.task._random
         else:
-            return self._env._random_state
+            return self._composer_env()._random_state
 
     @np_random.setter
     def np_random(self, value: np.random.RandomState):
         if self.env_type is EnvType.RL_CONTROL:
             self._env.task._random = value
         else:
-            self._env._random_state = value
+            self._composer_env()._random_state = value
+
+    def _composer_env(self) -> composer.Environment:
+        """Returns the composer environment, looking inside any dm-control wrappers."""
+        env = self._env
+        while not isinstance(env, composer.Environment):
+            env = env._env if hasattr(env, "_env") else env.env
+        return env
 
     def __getattr__(self, item: str):
         """If the attribute is missing, try getting the attribute from dm_control env."""
