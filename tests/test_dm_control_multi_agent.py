@@ -327,4 +327,11 @@ def test_make_from_pettingzoo_registry():
     )
     assert isinstance(env, DmControlMultiAgentCompatibilityV0)
     parallel_api_test(env)
+
+
+def test_close_twice():
+    """Closing an environment that is already closed must have no effect."""
+    env = DmControlMultiAgentCompatibilityV0(team_size=1, time_limit=2.0)
+    env.reset(seed=0)
+    env.close()
     env.close()
