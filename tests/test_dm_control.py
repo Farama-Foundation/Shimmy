@@ -9,7 +9,7 @@ import dm_env
 import gymnasium as gym
 import numpy as np
 import pytest
-from dm_control import composer
+from dm_control import composer, manipulation
 from dm_control.suite.wrappers import (
     action_noise,
     action_scale,
@@ -250,6 +250,39 @@ def test_dm_control_wrappers(
         "dm_control/compatibility-env-v0", env=wrapped_env, disable_env_checker=True
     )
     check_env(env.unwrapped, skip_render_check=True)
+    env.close()
+
+
+@pytest.mark.parametrize(
+    "wrapper_fn",
+    (
+        lambda x: action_scale.Wrapper(x, minimum=-1, maximum=1),
+        lambda x: pixels.Wrapper(
+            x,
+            pixels_only=False,
+            render_kwargs=dict(width=32, height=32, camera_id=0),
+        ),
+    ),
+    ids=["action scale", "pixels"],
+)
+def test_wrapped_composer_seeding(wrapper_fn):
+    """Test that `reset(seed)` reaches a composer env inside dm-control wrappers."""
+    env = DmControlCompatibilityV0(wrapper_fn(manipulation.load("reach_site_features")))
+    actions = [env.action_space.sample() for _ in range(5)]
+
+    def rollout(seed):
+        obs, _ = env.reset(seed=seed)
+        observations = [obs]
+        for action in actions:
+            observations.append(env.step(action)[0])
+        return observations
+
+    first, second = rollout(seed=42), rollout(seed=42)
+    for obs_1, obs_2 in zip(first, second):
+        assert data_equivalence(obs_1, obs_2)
+
+    assert not data_equivalence(first[0], rollout(seed=43)[0])
+
     env.close()
 
 
