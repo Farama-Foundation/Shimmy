@@ -6,7 +6,6 @@ from functools import partial
 from typing import Any, Callable
 
 import numpy as np
-from gymnasium import Env
 from gymnasium.envs.registration import register, registry
 
 from shimmy.utils.envs_configs import (
@@ -15,12 +14,12 @@ from shimmy.utils.envs_configs import (
 )
 
 
-def _with_metadata(entry_point: Callable, env_class: type[Env]) -> Callable:
+def _with_metadata(entry_point: Callable, metadata: dict[str, Any]) -> Callable:
     """Gives `entry_point` the metadata of the env class that it creates.
 
     `gymnasium.make` reads the render modes from the entry point to support the `_list` modes.
     """
-    setattr(entry_point, "metadata", env_class.metadata)
+    setattr(entry_point, "metadata", metadata)
     return entry_point
 
 
@@ -39,7 +38,7 @@ def _register_dm_control_envs():
 
     register(
         "dm_control/compatibility-env-v0",
-        _with_metadata(_make_dm_control_generic_env, DmControlCompatibilityV0),
+        _with_metadata(_make_dm_control_generic_env, DmControlCompatibilityV0.metadata),
     )
 
     # Register all suite environments
@@ -80,7 +79,7 @@ def _register_dm_control_envs():
                     partial(
                         _make_dm_control_example_locomotion_env, env_fn=locomotion_env
                     ),
-                    DmControlCompatibilityV0,
+                    DmControlCompatibilityV0.metadata,
                 ),
                 nondeterministic=nondeterministic,
             )
@@ -112,7 +111,7 @@ def _register_dm_control_envs():
                     domain_name=_domain_name,
                     task_name=_task_name,
                 ),
-                DmControlCompatibilityV0,
+                DmControlCompatibilityV0.metadata,
             ),
         )
 
@@ -132,7 +131,7 @@ def _register_dm_control_envs():
             f"dm_control/{env_name}-v0",
             _with_metadata(
                 partial(_make_dm_control_manipulation_env, env_name=env_name),
-                DmControlCompatibilityV0,
+                DmControlCompatibilityV0.metadata,
             ),
             nondeterministic=env_name.startswith("reassemble_5_bricks_random_order"),
         )
@@ -152,7 +151,9 @@ def _register_android_envs():
 
     register(
         "android_env/compatibility-env-v0",
-        _with_metadata(_make_android_env_generic_env, AndroidEnvCompatibilityV0),
+        _with_metadata(
+            _make_android_env_generic_env, AndroidEnvCompatibilityV0.metadata
+        ),
     )
 
 
