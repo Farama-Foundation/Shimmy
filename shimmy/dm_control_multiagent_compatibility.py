@@ -91,8 +91,6 @@ class DmControlMultiAgentCompatibilityV0(ParallelEnv, EzPickle):
     ):
         """Wrapper to convert a dm control multi-agent environment into a PettingZoo environment.
 
-        Due to how the underlying environment is set up, this environment is nondeterministic, so seeding does not work.
-
         Note: to wrap an existing environment, only the env and render_mode arguments can be specified.
         All other arguments (marked [DM CONTROL ARG]) are specific to DM Lab and will be used to load a new environment.
 
@@ -249,7 +247,8 @@ class DmControlMultiAgentCompatibilityV0(ParallelEnv, EzPickle):
         self.agents = self.possible_agents[:]
         self.num_moves = 0
 
-        self._env._random_state = np.random.RandomState(seed)
+        if seed is not None:
+            self._env._random_state = np.random.RandomState(seed)
         timestep = self._env.reset()
         observations, _, _, _, info = _unravel_ma_timestep(timestep, self.agents)
 
