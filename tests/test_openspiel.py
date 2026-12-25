@@ -255,6 +255,40 @@ def test_pickle(game_name):
 
 
 @pytest.mark.parametrize(
+    "game_name, actions, expected_rewards",
+    [
+        # player_0 completes the top row.
+        ("tic_tac_toe", [0, 3, 1, 4, 2], {"player_0": 1.0, "player_1": -1.0}),
+        # Paper beats rock.
+        ("matrix_rps", [0, 1], {"player_0": -1.0, "player_1": 1.0}),
+        # Three players: player_2 waits through two dead steps.
+        (
+            "matching_pennies_3p",
+            [0, 0, 1],
+            {"player_0": 1.0, "player_1": -1.0, "player_2": 1.0},
+        ),
+    ],
+)
+def test_final_rewards_counted_once(game_name, actions, expected_rewards):
+    """Tests that the dead steps after the game ends do not add the final rewards again."""
+    env = OpenSpielCompatibilityV0(game_name=game_name, render_mode=None)
+    env.reset(seed=42)
+
+    for action in actions:
+        env.step(action)
+
+    final_rewards = {}
+    for agent in env.agent_iter():
+        _, reward, termination, _, _ = env.last()
+        assert termination
+        final_rewards[agent] = reward
+        env.step(None)
+
+    assert final_rewards == expected_rewards
+    env.close()
+
+
+@pytest.mark.parametrize(
     "game_name, actions",
     [
         # Two chance nodes deal the cards, then pass, bet, call is Kuhn's longest game.

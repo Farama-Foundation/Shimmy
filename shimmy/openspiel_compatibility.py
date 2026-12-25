@@ -420,6 +420,9 @@ class OpenSpielCompatibilityV0(pz.AECEnv, EzPickle):
             self.truncations.pop(self.agent_selection)
             self.infos.pop(self.agent_selection)
 
+            # the final rewards were already accumulated when the game ended
+            self._clear_rewards()
+
             return True
 
         return False
