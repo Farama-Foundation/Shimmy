@@ -21,6 +21,8 @@ Environments can be interacted with using a simple, high-level API:
 
 ```python
 import gymnasium as gym
+import shimmy  # Register the DM Control environments.
+
 env = gym.make("dm_control/acrobot-swingup_sparse-v0", render_mode="human")
 
 observation, info = env.reset(seed=42)
