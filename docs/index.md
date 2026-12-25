@@ -95,6 +95,9 @@ environments/open_spiel
 ```{toctree}
 :hidden:
 :caption: Development
-Github <https://github.com/Farama-Foundation/shimmy>
+
 release_notes
+GitHub <https://github.com/Farama-Foundation/Shimmy>
+Contribute to the Docs <https://github.com/Farama-Foundation/Shimmy/blob/main/docs/README.md>
+Farama Discord <https://discord.gg/PfR7a79FpQ>
 ```
