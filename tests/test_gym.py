@@ -3,9 +3,11 @@
 import copy
 import pickle
 import warnings
+from collections import OrderedDict
 
 import gym as openai_gym
 import gymnasium
+import numpy as np
 import pytest
 from gym.spaces import Box as openai_Box
 from gymnasium.error import Error
@@ -157,6 +159,25 @@ def test_convert_graph_space_without_edge_space():
     sample = converted.sample()
     assert sample in converted
     assert sample.edges is None
+
+
+def test_convert_dict_space_preserves_flatten_order():
+    """Converting a Dict must not change the feature order of flat observations."""
+    space = openai_gym.spaces.Dict(
+        OrderedDict(
+            velocity=openai_Box(-1, 1, shape=(1,)),
+            position=openai_Box(-1, 1, shape=(1,)),
+        )
+    )
+    obs = {
+        "velocity": np.array([0.5], dtype=np.float32),
+        "position": np.array([-0.5], dtype=np.float32),
+    }
+    converted = shimmy.openai_gym_compatibility._convert_space(space)
+    np.testing.assert_array_equal(
+        gymnasium.spaces.utils.flatten(converted, obs),
+        openai_gym.spaces.utils.flatten(space, obs),
+    )
 
 
 @pytest.mark.parametrize("env_class", [GymV21CompatibilityV0, GymV26CompatibilityV0])
