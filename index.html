@@ -325,7 +325,7 @@ cooperative soccer game.</span><a class="headerlink" href="#id2" title="Link to 
 </a>
 <figcaption>
 <p><span class="caption-text"><strong>OpenAI Gym</strong>: Compatibility support for
-Gym V21-V26.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
+Gym v0.21 and v0.26.</span><a class="headerlink" href="#id3" title="Link to this image">¶</a></p>
 </figcaption>
 </figure>
 </td>
@@ -356,6 +356,8 @@ Gym V21-V26.</span><a class="headerlink" href="#id3" title="Link to this image">
 </style>
 <p>Environments can be interacted with using a simple, high-level API:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">gymnasium</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">gym</span>
+<span class="kn">import</span> <span class="nn">shimmy</span>  <span class="c1"># Register the DM Control environments.</span>
+
 <span class="n">env</span> <span class="o">=</span> <span class="n">gym</span><span class="o">.</span><span class="n">make</span><span class="p">(</span><span class="s2">"dm_control/acrobot-swingup_sparse-v0"</span><span class="p">,</span> <span class="n">render_mode</span><span class="o">=</span><span class="s2">"human"</span><span class="p">)</span>
 
 <span class="n">observation</span><span class="p">,</span> <span class="n">info</span> <span class="o">=</span> <span class="n">env</span><span class="o">.</span><span class="n">reset</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">42</span><span class="p">)</span>
