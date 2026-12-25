@@ -337,9 +337,6 @@ class OpenSpielCompatibilityV0(pz.AECEnv, EzPickle):
 
     def _update_observations(self):
         """Updates all the observations inside the observations dictionary."""
-        if self.game_state.is_terminal():
-            return
-
         if self.game_type.provides_observation_tensor:
             self.observations = {
                 self.agents[i]: np.array(self.game_state.observation_tensor(i)).reshape(
