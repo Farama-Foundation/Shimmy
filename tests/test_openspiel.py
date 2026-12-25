@@ -276,3 +276,19 @@ def test_full_game_terminates_without_truncation(game_name, actions):
     assert all(env.terminations.values())
     assert not any(env.truncations.values())
     env.close()
+
+
+def test_make_from_pettingzoo_registry():
+    """Tests that `import shimmy` registers the OpenSpiel environment for `pettingzoo.make`."""
+    pettingzoo = pytest.importorskip("pettingzoo")
+    if not hasattr(pettingzoo, "make"):
+        pytest.skip("PettingZoo has no environment registry before 1.27")
+
+    import shimmy  # noqa: F401
+
+    env = pettingzoo.make(
+        "aec", "open_spiel/compatibility-env-v0", game_name="tic_tac_toe"
+    )
+    assert isinstance(env, OpenSpielCompatibilityV0)
+    api_test(env)
+    env.close()

@@ -146,3 +146,49 @@ def register_gymnasium_envs():
 
     _register_dm_control_envs()
     _register_android_envs()
+
+
+def register_pettingzoo_envs():
+    """Registers the PettingZoo environments of Shimmy in the PettingZoo registry, so `pettingzoo.make` can create them.
+
+    An environment is only registered when its dependencies are installed. PettingZoo added its registry in 1.27,
+    so nothing is registered with older PettingZoo versions.
+    """
+    try:
+        import pyspiel  # noqa: F401
+    except ImportError:
+        has_openspiel = False
+    else:
+        has_openspiel = True
+
+    try:
+        import dm_control  # noqa: F401
+    except ImportError:
+        has_dm_control = False
+    else:
+        has_dm_control = True
+
+    if not (has_openspiel or has_dm_control):
+        return
+
+    try:
+        from pettingzoo import aec_registry, parallel_registry
+        from pettingzoo import register as register_pettingzoo
+    except ImportError:
+        return
+
+    if has_openspiel and "open_spiel/compatibility-env-v0" not in aec_registry:
+        register_pettingzoo(
+            "aec",
+            "open_spiel/compatibility-env-v0",
+            entry_point="shimmy.openspiel_compatibility:OpenSpielCompatibilityV0",
+        )
+    if (
+        has_dm_control
+        and "dm_control/multi-agent-compatibility-env-v0" not in parallel_registry
+    ):
+        register_pettingzoo(
+            "parallel",
+            "dm_control/multi-agent-compatibility-env-v0",
+            entry_point="shimmy.dm_control_multiagent_compatibility:DmControlMultiAgentCompatibilityV0",
+        )
