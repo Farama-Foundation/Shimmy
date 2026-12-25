@@ -147,6 +147,23 @@ def test_seeding(config):
     env2.close()
 
 
+def test_unseeded_reset_keeps_random_state():
+    """Tests that `reset()` without a seed continues from the last seed instead of drawing a new one."""
+    env1 = DmControlMultiAgentCompatibilityV0(team_size=1, time_limit=2.0)
+    env2 = DmControlMultiAgentCompatibilityV0(team_size=1, time_limit=2.0)
+
+    seeded_obs, _ = env1.reset(seed=42)
+    env2.reset(seed=42)
+
+    for _ in range(2):
+        obs1, _ = env1.reset()
+        obs2, _ = env2.reset()
+        assert data_equivalence(obs1, obs2), "Incorrect observations"
+        assert not data_equivalence(obs1, seeded_obs), "Random state was not advanced"
+    env1.close()
+    env2.close()
+
+
 def test_action_order_independent():
     """Tests that actions are applied to the matching agents regardless of dict order."""
     config = CONFIGS[0]
