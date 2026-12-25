@@ -14,20 +14,20 @@
 
 Shimmy is an API conversion tool providing [Gymnasium](https://github.com/farama-Foundation/gymnasium) and [PettingZoo](https://github.com/farama-Foundation/pettingZoo/) bindings for popular external reinforcement learning environments.
 
-The documentation website is at [shimmy.farama.org](https://shimmy.farama.org/) and we have a public discord server (which we also use to coordinate development work) that you can join here: https://discord.gg/nhvKkYa6qX
+The documentation website is at [shimmy.farama.org](https://shimmy.farama.org/) and we have a public Discord server (which we also use to coordinate development work) that you can join here: https://discord.gg/nhvKkYa6qX
 
 ## Supported APIs
 
-### [OpenAI Gym](http://shimmy.farama.org/contents/gym/)
+### [OpenAI Gym](https://shimmy.farama.org/environments/gym/)
 - Bindings to convert [OpenAI Gym](https://github.com/openai/gym) environments to [Gymnasium](https://gymnasium.farama.org/).
 
-### [DeepMind Control](http://shimmy.farama.org/contents/dm_control/)
+### [DeepMind Control](https://shimmy.farama.org/environments/dm_control/)
 - Bindings to convert [DM Control](https://github.com/deepmind/dm_control/) environments to [Gymnasium](https://gymnasium.farama.org/).
 
-### [DeepMind Control: Multi-Agent](http://shimmy.farama.org/contents/dm_multi/)
+### [DeepMind Control: Multi-Agent](https://shimmy.farama.org/environments/dm_multi/)
 - Bindings to convert [DM Control Soccer](https://github.com/deepmind/dm_control/blob/main/dm_control/locomotion/soccer/README.md) environments to [PettingZoo](https://pettingzoo.farama.org/).
 
-### [OpenSpiel](shimmy.farama.org/contents/open_spiel/)
+### [OpenSpiel](https://shimmy.farama.org/environments/open_spiel/)
 - Bindings to convert [OpenSpiel](https://github.com/deepmind/open_spiel) environments to [PettingZoo](https://pettingzoo.farama.org/).
 
 
@@ -39,7 +39,7 @@ pip install shimmy
 ```
 To install required dependencies for environments, specify them as follows:
 ```
-pip install shimmy[dm-control]
+pip install "shimmy[dm-control]"
 ```
 
 Choices: `gym-v21`, `gym-v26`, `dm-control`, `dm-control-multi-agent`, `openspiel`
@@ -59,7 +59,7 @@ If you need a newer Python than an extra supports, use a separate virtual enviro
 
 ## At a glance
 
-This is an example of using Shimmy to convert DM Control environments into a Gymnasium compatible environment:
+This is an example of using Shimmy to convert DM Control environments into a Gymnasium-compatible environment:
 
 ```python
 import gymnasium as gym
