@@ -126,6 +126,44 @@ def test_compatibility_get_attr():
     env.close()
 
 
+class RenderCountEnv(openai_gym.Env):
+    """Gym v21 environment that counts how often it is rendered."""
+
+    def __init__(self):
+        """Initialises the environment without any renders."""
+        self.observation_space = openai_Box(low=0, high=1, shape=())
+        self.action_space = openai_Box(low=0, high=1, shape=())
+        self.render_count = 0
+
+    def reset(self):
+        """Resets the environment."""
+        return self.observation_space.sample()
+
+    def step(self, action):
+        """Steps through the environment."""
+        return self.observation_space.sample(), 0.0, False, {}
+
+    def render(self, mode="human"):
+        """Counts the render."""
+        self.render_count += 1
+
+
+@pytest.mark.parametrize(
+    "render_mode, expected_renders",
+    [(None, 0), ("human", 4), ("rgb_array", 0), ("ansi", 0)],
+)
+def test_v21_renders_automatically_only_in_human_mode(render_mode, expected_renders):
+    """Tests that `reset` and `step` leave rendering to the user, except in human mode."""
+    env = GymV21CompatibilityV0(env=RenderCountEnv(), render_mode=render_mode)
+
+    env.reset()
+    for _ in range(3):
+        env.step(env.action_space.sample())
+
+    assert env.render_count == expected_renders
+    env.close()
+
+
 @pytest.mark.skipif(
     openai_gym.__version__ < "0.23",
     reason="gym.spaces.Discrete gained the `start` parameter in gym 0.23",
