@@ -5,16 +5,18 @@
 [![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.8140744-blue)](https://doi.org/10.5281/zenodo.8140744)
 
 <p align="center">
-    <a href = "https://shimmy.farama.org/" target = "_blank"><picture>
+  <a href="https://shimmy.farama.org/">
+    <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/_static/img/shimmy-text-transparent-white.png">
       <source media="(prefers-color-scheme: light)" srcset="docs/_static/img/shimmy-text-transparent.png">
       <img alt="Shimmy" src="https://raw.githubusercontent.com/Farama-Foundation/Shimmy/main/docs/_static/img/shimmy-text-transparent.png" width="500px">
-    </picture> </a>
+    </picture>
+  </a>
 </p>
 
-Shimmy is an API conversion tool providing [Gymnasium](https://github.com/farama-Foundation/gymnasium) and [PettingZoo](https://github.com/farama-Foundation/pettingZoo/) bindings for popular external reinforcement learning environments.
+Shimmy adapts external reinforcement learning environments to the [Gymnasium](https://gymnasium.farama.org/) and [PettingZoo](https://pettingzoo.farama.org/) APIs.
 
-The documentation website is at [shimmy.farama.org](https://shimmy.farama.org/) and we have a public Discord server (which we also use to coordinate development work) that you can join here: https://discord.gg/nhvKkYa6qX
+[Documentation](https://shimmy.farama.org/) · [PyPI](https://pypi.org/project/shimmy/) · [Contributing](CONTRIBUTING.md) · [Issues](https://github.com/Farama-Foundation/Shimmy/issues) · [Farama Discord](https://discord.gg/PfR7a79FpQ)
 
 ## Supported APIs
 
@@ -29,7 +31,6 @@ The documentation website is at [shimmy.farama.org](https://shimmy.farama.org/) 
 
 ### [OpenSpiel](https://shimmy.farama.org/environments/open_spiel/)
 - Bindings to convert [OpenSpiel](https://github.com/deepmind/open_spiel) environments to [PettingZoo](https://pettingzoo.farama.org/).
-
 
 ## Installation and Usage
 
@@ -57,7 +58,7 @@ The underlying environment libraries impose ceilings that Shimmy itself cannot l
 
 If you need a newer Python than an extra supports, use a separate virtual environment for that extra.
 
-## At a glance
+## Basic usage
 
 This is an example of using Shimmy to convert DM Control environments into a Gymnasium-compatible environment:
 
