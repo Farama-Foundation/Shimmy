@@ -33,7 +33,7 @@ An API conversion tool for reinforcement learning environments.
 |    :target: environments/gym                   |   :target: environments/open_spiel          |
 |                                                |                                             |
 |    **OpenAI Gym**: Compatibility support for   |   **OpenSpiel**: Collection of 70+ board    |
-|    Gym V21-V26.                                |   & card game environments.                 |
+|    Gym v0.21 and v0.26.                        |   & card game environments.                 |
 +------------------------------------------------+---------------------------------------------+
 ```
 
@@ -55,6 +55,8 @@ Environments can be interacted with using a simple, high-level API:
 
 ```python
 import gymnasium as gym
+import shimmy  # Register the DM Control environments.
+
 env = gym.make("dm_control/acrobot-swingup_sparse-v0", render_mode="human")
 
 observation, info = env.reset(seed=42)
