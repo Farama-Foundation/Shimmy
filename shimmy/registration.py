@@ -14,6 +14,15 @@ from shimmy.utils.envs_configs import (
 )
 
 
+def _with_metadata(entry_point: Callable, metadata: dict[str, Any]) -> Callable:
+    """Gives `entry_point` the metadata of the env class that it creates.
+
+    `gymnasium.make` reads the render modes from the entry point to support the `_list` modes.
+    """
+    setattr(entry_point, "metadata", metadata)
+    return entry_point
+
+
 def _register_dm_control_envs():
     """Registers all dm-control environments in gymnasium."""
     try:
@@ -27,7 +36,10 @@ def _register_dm_control_envs():
     def _make_dm_control_generic_env(env, **render_kwargs):
         return DmControlCompatibilityV0(env, **render_kwargs)
 
-    register("dm_control/compatibility-env-v0", _make_dm_control_generic_env)
+    register(
+        "dm_control/compatibility-env-v0",
+        _with_metadata(_make_dm_control_generic_env, DmControlCompatibilityV0.metadata),
+    )
 
     # Register all suite environments
     import dm_control.suite
@@ -63,7 +75,12 @@ def _register_dm_control_envs():
         ):
             register(
                 f"dm_control/{locomotion_env.__name__.title().replace('_', '')}-v0",
-                partial(_make_dm_control_example_locomotion_env, env_fn=locomotion_env),
+                _with_metadata(
+                    partial(
+                        _make_dm_control_example_locomotion_env, env_fn=locomotion_env
+                    ),
+                    DmControlCompatibilityV0.metadata,
+                ),
                 nondeterministic=nondeterministic,
             )
 
@@ -88,10 +105,13 @@ def _register_dm_control_envs():
     for _domain_name, _task_name in DM_CONTROL_SUITE_ENVS:
         register(
             f"dm_control/{_domain_name}-{_task_name}-v0",
-            partial(
-                _make_dm_control_suite_env,
-                domain_name=_domain_name,
-                task_name=_task_name,
+            _with_metadata(
+                partial(
+                    _make_dm_control_suite_env,
+                    domain_name=_domain_name,
+                    task_name=_task_name,
+                ),
+                DmControlCompatibilityV0.metadata,
             ),
         )
 
@@ -109,7 +129,10 @@ def _register_dm_control_envs():
     for env_name in DM_CONTROL_MANIPULATION_ENVS:
         register(
             f"dm_control/{env_name}-v0",
-            partial(_make_dm_control_manipulation_env, env_name=env_name),
+            _with_metadata(
+                partial(_make_dm_control_manipulation_env, env_name=env_name),
+                DmControlCompatibilityV0.metadata,
+            ),
             nondeterministic=env_name.startswith("reassemble_5_bricks_random_order"),
         )
 
@@ -126,7 +149,12 @@ def _register_android_envs():
     def _make_android_env_generic_env(env, **kwargs):
         return AndroidEnvCompatibilityV0(env, **kwargs)
 
-    register("android_env/compatibility-env-v0", _make_android_env_generic_env)
+    register(
+        "android_env/compatibility-env-v0",
+        _with_metadata(
+            _make_android_env_generic_env, AndroidEnvCompatibilityV0.metadata
+        ),
+    )
 
 
 def register_gymnasium_envs():

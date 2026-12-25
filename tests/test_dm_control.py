@@ -212,6 +212,26 @@ def test_render_height_widths(height, width):
     env.close()
 
 
+@pytest.mark.parametrize("render_mode", ["rgb_array", "depth_array"])
+def test_rendering_list_modes(render_mode):
+    """Test that `gym.make` supports the `_list` render modes of dm-control environments."""
+    env = gym.make(DM_CONTROL_ENV_IDS[0], render_mode=render_mode)
+    env.reset(seed=0)
+    frame = env.render()
+    env.close()
+
+    env = gym.make(DM_CONTROL_ENV_IDS[0], render_mode=f"{render_mode}_list")
+    env.reset(seed=0)
+    for _ in range(2):
+        env.step(env.action_space.sample())
+    frames = env.render()
+
+    assert isinstance(frames, list) and len(frames) == 3
+    assert all(np.shape(f) == np.shape(frame) for f in frames)
+
+    env.close()
+
+
 @pytest.mark.skip(
     reason="This test is currently broken due to an issue with DM control and Gymnasium v29."
 )
