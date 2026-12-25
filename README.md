@@ -89,7 +89,7 @@ See [Basic Usage](https://shimmy.farama.org/content/basic_usage/) for more infor
 
 ## Project Maintainers
 
-Project Manager: [Mark Towers](https://github.com/pseudo-rnd-thoughts/)
+Project Manager: [Jin Huang](https://github.com/Trenza1ore)
 
 Maintenance for this project is also contributed by the broader Farama team: [farama.org/team](https://farama.org/team).
 
