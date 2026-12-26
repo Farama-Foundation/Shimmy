@@ -446,7 +446,11 @@ class _OpenSpielCompatibilityV0(pz.AECEnv, EzPickle):
             self._execute_chance_node()
             self._update_action_masks()
             self._update_observations()
-            self._update_rewards()
+            if self.simultaneous_actions:
+                # the game has not moved yet, so its rewards were already given
+                self._clear_rewards()
+            else:
+                self._update_rewards()
             self._update_termination_truncation()
 
         # pick the next agent
