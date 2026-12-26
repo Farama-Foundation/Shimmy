@@ -263,7 +263,7 @@ class GymV21CompatibilityV0(gymnasium.Env[ObsType, ActType]):
         """
         obs, reward, done, info = self.gym_env.step(action)
 
-        if self.render_mode is not None:
+        if self.render_mode == "human":
             self.render()
 
         return convert_to_terminated_truncated_step_api((obs, reward, done, info))
