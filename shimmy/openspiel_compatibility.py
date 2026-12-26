@@ -67,6 +67,9 @@ class _OpenSpielCompatibilityV0(pz.AECEnv, EzPickle):
         elif env is not None:
             self._env = env
 
+        # reset() replaces self._env, so keep the game as it was provided
+        self._game = self._env
+
         self.possible_agents = [
             "player_" + str(r) for r in range(self._env.num_players())
         ]
@@ -204,18 +207,23 @@ class _OpenSpielCompatibilityV0(pz.AECEnv, EzPickle):
         self.game_name = self.game_type.short_name
 
         # seed argument is only valid for three games
+        reset_config = dict(self.config or {})
         if self.game_name in ["deep_sea", "hanabi", "mfg_garnet"] and seed is not None:
-            if self.config is not None:
-                reset_config = self.config.copy()
-                reset_config["seed"] = seed
-            else:
-                reset_config = {"seed": seed}
-            self._env = pyspiel.load_game(self.game_name, reset_config)
+            reset_config["seed"] = seed
+
+        # sampled stochastic games keep a random state, which starts again when the game is loaded
+        is_sampled = (
+            self.game_type.chance_mode == pyspiel.GameType.ChanceMode.SAMPLED_STOCHASTIC
+        )
+        if reset_config or is_sampled:
+            # keep the parameters that the game was created with
+            parameters = pyspiel.game_parameters_from_string(str(self._game))
+            parameters.pop("name", None)
+            self._env = pyspiel.load_game(
+                self.game_name, {**parameters, **reset_config}
+            )
         else:
-            if self.config is not None:
-                self._env = pyspiel.load_game(self.game_name, self.config)
-            else:
-                self._env = pyspiel.load_game(self.game_name)
+            self._env = self._game
 
         # all agents
         self.agents = self.possible_agents[:]
