@@ -83,6 +83,22 @@ dm_control/acrobot-swingup-v0
 
 See [Basic Usage](https://shimmy.farama.org/content/basic_usage/) for more information.
 
+### Multi-agent environments
+
+Install the corresponding extra (`shimmy[openspiel]` or `shimmy[dm-control-multi-agent]`).
+Import Shimmy to register the installed backends with PettingZoo 1.27 or later.
+Use `pettingzoo.make` in place of the compatibility class constructors.
+
+```python
+import pettingzoo
+import shimmy
+
+game = pettingzoo.make("aec", "open_spiel/compatibility-env-v0", game_name="tic_tac_toe")
+soccer = pettingzoo.make("parallel", "dm_control/multi-agent-compatibility-env-v0", team_size=2)
+```
+
+To adapt an existing environment, pass `env=...` in place of `game_name` or `team_size`.
+
 ## Project Maintainers
 
 Project Manager: [Jin Huang](https://github.com/Trenza1ore)

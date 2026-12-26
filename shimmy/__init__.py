@@ -5,10 +5,11 @@ from __future__ import annotations
 from typing import Any
 
 from shimmy.openai_gym_compatibility import GymV21CompatibilityV0, GymV26CompatibilityV0
-from shimmy.registration import register_gymnasium_envs
+from shimmy.registration import _register_pettingzoo_envs, register_gymnasium_envs
 
 # this registers the environments on `import shimmy`
 register_gymnasium_envs()
+_register_pettingzoo_envs()
 
 
 class NotInstallClass:
@@ -32,24 +33,6 @@ except ImportError as e:
 
 
 try:
-    from shimmy.dm_control_multiagent_compatibility import (
-        DmControlMultiAgentCompatibilityV0,
-    )
-except ImportError as e:
-    DmControlMultiAgentCompatibilityV0 = NotInstallClass(
-        "Dm-control or PettingZoo is not installed, run `pip install 'shimmy[dm-control-multi-agent]'`",
-        e,
-    )
-
-try:
-    from shimmy.openspiel_compatibility import OpenSpielCompatibilityV0
-except ImportError as e:
-    OpenSpielCompatibilityV0 = NotInstallClass(
-        "OpenSpiel or PettingZoo is not installed, run `pip install 'shimmy[openspiel]'`",
-        e,
-    )
-
-try:
     from shimmy.android_env_compatibility import AndroidEnvCompatibilityV0
 except ImportError as e:
     AndroidEnvCompatibilityV0 = NotInstallClass(
@@ -58,8 +41,6 @@ except ImportError as e:
 
 __all__ = [
     "DmControlCompatibilityV0",
-    "DmControlMultiAgentCompatibilityV0",
-    "OpenSpielCompatibilityV0",
     "GymV21CompatibilityV0",
     "GymV26CompatibilityV0",
     "AndroidEnvCompatibilityV0",

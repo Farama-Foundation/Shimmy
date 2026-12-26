@@ -14,7 +14,7 @@ from gymnasium.utils import EzPickle, seeding
 from pettingzoo.utils.env import AgentID
 
 
-class OpenSpielCompatibilityV0(pz.AECEnv, EzPickle):
+class _OpenSpielCompatibilityV0(pz.AECEnv, EzPickle):
     """This compatibility wrapper converts an OpenSpiel environment into a PettingZoo environment.
 
     OpenSpiel is a collection of environments and algorithms for research in general reinforcement learning
