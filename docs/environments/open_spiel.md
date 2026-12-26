@@ -47,18 +47,20 @@ curl https://raw.githubusercontent.com/Farama-Foundation/Shimmy/main/bin/openspi
 
 Load an `openspiel` environment:
 ```python
-from shimmy import OpenSpielCompatibilityV0
+import pettingzoo
+import shimmy
 
-env = OpenSpielCompatibilityV0(game_name="backgammon", render_mode="human")
+env = pettingzoo.make("aec", "open_spiel/compatibility-env-v0", game_name="backgammon", render_mode="human")
 ```
 
 Wrap an existing `openspiel` environment:
 ```python
 import pyspiel
-from shimmy.openspiel_compatibility import OpenSpielCompatibilityV0
+import pettingzoo
+import shimmy
 
 env = pyspiel.load_game("2048")
-env = OpenSpielCompatibilityV0(env)
+env = pettingzoo.make("aec", "open_spiel/compatibility-env-v0", env=env)
 ```
 
 Note: using the `env` and `game_name` arguments together will result in a `ValueError`.
@@ -147,9 +149,11 @@ env.close()
 
 [//]: # (```)
 
-## Class Description
+## Environment options
+
+Pass these options as keyword arguments to `pettingzoo.make`.
+
 ```{eval-rst}
-.. autoclass:: shimmy.openspiel_compatibility.OpenSpielCompatibilityV0
-    :members:
-    :undoc-members:
+.. automethod:: shimmy.openspiel_compatibility._OpenSpielCompatibilityV0.__init__
+   :no-index:
 ```

@@ -35,23 +35,24 @@ curl https://raw.githubusercontent.com/Farama-Foundation/Shimmy/main/bin/dm_cont
 ## Usage
 
 [//]: # (env, team_size, time_limit, disable_walker_contracts, enable_field_box, terminate_on_boal, walker_type, render_mode)
-[//]: # (`DmControlMultiAgentCompatibilityV0&#40;&#41;`)
 
 Load a new `dm_control.locomotion.soccer` environment:
 ```python
-from shimmy import DmControlMultiAgentCompatibilityV0
+import pettingzoo
+import shimmy
 
-env = DmControlMultiAgentCompatibilityV0(team_size=5, render_mode="human")
+env = pettingzoo.make("parallel", "dm_control/multi-agent-compatibility-env-v0", team_size=5, render_mode="human")
 ```
 
 Wrap an existing `dm_control.locomotion.soccer` environment:
 
 ```python
 from dm_control.locomotion import soccer as dm_soccer
-from shimmy import DmControlMultiAgentCompatibilityV0
+import pettingzoo
+import shimmy
 
 env = dm_soccer.load(team_size=2)
-env = DmControlMultiAgentCompatibilityV0(env)
+env = pettingzoo.make("parallel", "dm_control/multi-agent-compatibility-env-v0", env=env)
 ```
 Note: Using the `env` argument any argument other than `render_mode` will result in a `ValueError`:
 
@@ -61,7 +62,7 @@ Note: Using the `env` argument any argument other than `render_mode` will result
 
 Run the environment:
 ```python
-observations = env.reset()
+observations, infos = env.reset()
 while env.agents:
     actions = {agent: env.action_space(agent).sample() for agent in env.agents}  # this is where you would insert your policy
     observations, rewards, terminations, truncations, infos = env.step(actions)
@@ -73,12 +74,13 @@ The episode ends for all agents at once. Following the [dm_env convention](https
 Environments are loaded as [`ParallelEnv`](https://pettingzoo.farama.org/api/parallel/), but can be converted to [`AECEnv`](https://pettingzoo.farama.org/api/aec/) using [PettingZoo Wrappers](https://pettingzoo.farama.org/api/wrappers/pz_wrappers/).
 
 
-## Class Description
+## Environment options
+
+Pass these options as keyword arguments to `pettingzoo.make`.
 
 ```{eval-rst}
-.. autoclass:: shimmy.dm_control_multiagent_compatibility.DmControlMultiAgentCompatibilityV0
-    :members:
-    :undoc-members:
+.. automethod:: shimmy.dm_control_multiagent_compatibility._DmControlMultiAgentCompatibilityV0.__init__
+   :no-index:
 ```
 
 ## Utils

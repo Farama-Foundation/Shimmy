@@ -6,18 +6,18 @@ from typing import cast
 
 import dm_env
 import numpy as np
+import pettingzoo
 import pytest
 from dm_control.locomotion import soccer as dm_soccer
 from gymnasium.spaces import Box
 from gymnasium.utils.env_checker import data_equivalence
 from pettingzoo.test import parallel_api_test
 
-from shimmy.dm_control_multiagent_compatibility import (
-    DmControlMultiAgentCompatibilityV0,
-    _unravel_ma_timestep,
-)
+import shimmy
+from shimmy.dm_control_multiagent_compatibility import _unravel_ma_timestep
 from shimmy.utils.dm_control_multiagent import load_dm_control_soccer
 
+ENV_ID = "dm_control/multi-agent-compatibility-env-v0"
 TEAM_SIZE = [2, 5, 7]
 TIME_LIMITS = [0.0, 10.0]
 DISABLE_WALKER_CONTACTS = [True, False]
@@ -50,12 +50,25 @@ for val in WALKER_TYPE:
     CONFIGS.append((None, None, None, None, None, val))
 
 
+def test_registry_only():
+    from shimmy import dm_control_multiagent_compatibility
+
+    assert ENV_ID in pettingzoo.parallel_registry
+    assert ENV_ID not in pettingzoo.aec_registry
+    assert not hasattr(shimmy, "DmControlMultiAgentCompatibilityV0")
+    assert not hasattr(
+        dm_control_multiagent_compatibility, "DmControlMultiAgentCompatibilityV0"
+    )
+
+
 @pytest.mark.parametrize("config", CONFIGS)
 def test_loading_env(config):
     """Tests the loading of all DM Control Soccer environments using the DmControlMultiAgentCompatibility wrapper."""
     team_size, time_limit, disable_walker_contacts, enable_field_box, terminate_on_goal, walker_type = config  # fmt: skip
 
-    env = DmControlMultiAgentCompatibilityV0(
+    env = pettingzoo.make(
+        "parallel",
+        ENV_ID,
         team_size=team_size,
         time_limit=time_limit,
         disable_walker_contacts=disable_walker_contacts,
@@ -88,7 +101,7 @@ def test_existing_env(config):
         walker_type,
     )
 
-    env = DmControlMultiAgentCompatibilityV0(env)
+    env = pettingzoo.make("parallel", ENV_ID, env=env)
 
     parallel_api_test(env)
 
@@ -117,8 +130,8 @@ def test_seeding(config):
         walker_type,
     )
 
-    env1 = DmControlMultiAgentCompatibilityV0(env1, render_mode=None)
-    env2 = DmControlMultiAgentCompatibilityV0(env2, render_mode=None)
+    env1 = pettingzoo.make("parallel", ENV_ID, env=env1, render_mode=None)
+    env2 = pettingzoo.make("parallel", ENV_ID, env=env2, render_mode=None)
 
     env1.reset(seed=42)
     env2.reset(seed=42)
@@ -168,8 +181,8 @@ def test_action_order_independent():
         terminate_on_goal,
         walker_type,
     )
-    env1 = DmControlMultiAgentCompatibilityV0(env1, render_mode=None)
-    env2 = DmControlMultiAgentCompatibilityV0(env2, render_mode=None)
+    env1 = pettingzoo.make("parallel", ENV_ID, env=env1, render_mode=None)
+    env2 = pettingzoo.make("parallel", ENV_ID, env=env2, render_mode=None)
 
     env1.reset(seed=42)
     env2.reset(seed=42)
@@ -204,8 +217,13 @@ def test_last_timestep_terminates_or_truncates(make_timestep, terminated, trunca
 
 def test_time_limit_truncates():
     """Tests that running out of time truncates the episode (dm_control ends it with discount 1)."""
-    env = DmControlMultiAgentCompatibilityV0(
-        team_size=2, time_limit=1.0, terminate_on_goal=False, render_mode=None
+    env = pettingzoo.make(
+        "parallel",
+        ENV_ID,
+        team_size=2,
+        time_limit=1.0,
+        terminate_on_goal=False,
+        render_mode=None,
     )
     env.reset(seed=42)
     terminations = truncations = {}
@@ -222,7 +240,7 @@ def test_time_limit_truncates():
 def test_goal_terminates():
     """Tests that a goal with `terminate_on_goal` terminates the episode (dm_control ends it with discount 0)."""
     soccer_env = load_dm_control_soccer(2, 10.0, None, None, True, None)
-    env = DmControlMultiAgentCompatibilityV0(soccer_env, render_mode=None)
+    env = pettingzoo.make("parallel", ENV_ID, env=soccer_env, render_mode=None)
     env.reset(seed=42)
 
     # Keep the ball just behind a goal line until the arena detects a goal.
@@ -254,7 +272,7 @@ def test_goal_terminates():
 )
 def test_pickle_env_from_arguments(kwargs):
     """Tests that an environment loaded from arguments survives pickle and deepcopy, which rebuild it from its constructor arguments."""
-    env1 = DmControlMultiAgentCompatibilityV0(render_mode=None, **kwargs)
+    env1 = pettingzoo.make("parallel", ENV_ID, render_mode=None, **kwargs)
 
     for env2 in (pickle.loads(pickle.dumps(env1)), copy.deepcopy(env1)):
         assert env2.possible_agents == env1.possible_agents
@@ -283,7 +301,7 @@ def test_pickle(config):
         walker_type,
     )
 
-    env1 = DmControlMultiAgentCompatibilityV0(env1, render_mode=None)
+    env1 = pettingzoo.make("parallel", ENV_ID, env=env1, render_mode=None)
     env2 = pickle.loads(pickle.dumps(env1))
 
     env1.reset(seed=42)
@@ -313,7 +331,7 @@ def test_pickle(config):
 
 def test_close_twice():
     """Closing an environment that is already closed must have no effect."""
-    env = DmControlMultiAgentCompatibilityV0(team_size=1, time_limit=2.0)
+    env = pettingzoo.make("parallel", ENV_ID, team_size=1, time_limit=2.0)
     env.reset(seed=0)
     env.close()
     env.close()
