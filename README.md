@@ -1,8 +1,8 @@
 [![Python](https://img.shields.io/pypi/pyversions/shimmy.svg)](https://pypi.org/project/shimmy/)
-[![PyPI Version](https://img.shields.io/pypi/v/shimmy)](https://pypi.org/project/shimmy)
+[![PyPI version](https://img.shields.io/pypi/v/shimmy.svg)](https://pypi.org/project/shimmy/)
+[![Tests](https://img.shields.io/github/actions/workflow/status/Farama-Foundation/Shimmy/run-tests.yml?branch=main&label=tests)](https://github.com/Farama-Foundation/Shimmy/actions/workflows/run-tests.yml)
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://pre-commit.com/)
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
-[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.8140744-blue)](https://doi.org/10.5281/zenodo.8140744)
 
 <p align="center">
   <a href="https://shimmy.farama.org/">
@@ -16,7 +16,7 @@
 
 Shimmy adapts external reinforcement learning environments to the [Gymnasium](https://gymnasium.farama.org/) and [PettingZoo](https://pettingzoo.farama.org/) APIs.
 
-[Documentation](https://shimmy.farama.org/) · [PyPI](https://pypi.org/project/shimmy/) · [Contributing](CONTRIBUTING.md) · [Issues](https://github.com/Farama-Foundation/Shimmy/issues) · [Farama Discord](https://discord.gg/PfR7a79FpQ)
+[Documentation](https://shimmy.farama.org/) · [PyPI](https://pypi.org/project/shimmy/) · [DOI](https://doi.org/10.5281/zenodo.8140744) · [Contributing](CONTRIBUTING.md) · [Issues](https://github.com/Farama-Foundation/Shimmy/issues) · [Farama Discord](https://discord.gg/PfR7a79FpQ)
 
 ## Supported APIs
 
