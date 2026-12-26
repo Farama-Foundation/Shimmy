@@ -394,17 +394,19 @@
 <section id="usage">
 <h2>Usage<a class="headerlink" href="#usage" title="Link to this heading">¶</a></h2>
 <p>Load an <code class="docutils literal notranslate"><span class="pre">openspiel</span></code> environment:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">shimmy</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenSpielCompatibilityV0</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pettingzoo</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">shimmy</span>
 
-<span class="n">env</span> <span class="o">=</span> <span class="n">OpenSpielCompatibilityV0</span><span class="p">(</span><span class="n">game_name</span><span class="o">=</span><span class="s2">"backgammon"</span><span class="p">,</span> <span class="n">render_mode</span><span class="o">=</span><span class="s2">"human"</span><span class="p">)</span>
+<span class="n">env</span> <span class="o">=</span> <span class="n">pettingzoo</span><span class="o">.</span><span class="n">make</span><span class="p">(</span><span class="s2">"aec"</span><span class="p">,</span> <span class="s2">"open_spiel/compatibility-env-v0"</span><span class="p">,</span> <span class="n">game_name</span><span class="o">=</span><span class="s2">"backgammon"</span><span class="p">,</span> <span class="n">render_mode</span><span class="o">=</span><span class="s2">"human"</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>Wrap an existing <code class="docutils literal notranslate"><span class="pre">openspiel</span></code> environment:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pyspiel</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">shimmy.openspiel_compatibility</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenSpielCompatibilityV0</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pettingzoo</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">shimmy</span>
 
 <span class="n">env</span> <span class="o">=</span> <span class="n">pyspiel</span><span class="o">.</span><span class="n">load_game</span><span class="p">(</span><span class="s2">"2048"</span><span class="p">)</span>
-<span class="n">env</span> <span class="o">=</span> <span class="n">OpenSpielCompatibilityV0</span><span class="p">(</span><span class="n">env</span><span class="p">)</span>
+<span class="n">env</span> <span class="o">=</span> <span class="n">pettingzoo</span><span class="o">.</span><span class="n">make</span><span class="p">(</span><span class="s2">"aec"</span><span class="p">,</span> <span class="s2">"open_spiel/compatibility-env-v0"</span><span class="p">,</span> <span class="n">env</span><span class="o">=</span><span class="n">env</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>Note: using the <code class="docutils literal notranslate"><span class="pre">env</span></code> and <code class="docutils literal notranslate"><span class="pre">game_name</span></code> arguments together will result in a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p>
@@ -434,8 +436,9 @@
 <p>OpenSpiel does not support graphical rendering, and only supports ASCII text rendering for some environments. Environments which do not provide rendering will print the internal game state.</p>
 </div>
 </section>
-<section id="class-description">
-<h2>Class Description<a class="headerlink" href="#class-description" title="Link to this heading">¶</a></h2>
+<section id="environment-options">
+<h2>Environment options<a class="headerlink" href="#environment-options" title="Link to this heading">¶</a></h2>
+<p>Pass these options as keyword arguments to <code class="docutils literal notranslate"><span class="pre">pettingzoo.make</span></code>.</p>
 </section>
 </section>
 
@@ -501,7 +504,7 @@
 <li><a class="reference internal" href="#deepmind-openspiel">DeepMind OpenSpiel</a></li>
 <li><a class="reference internal" href="#installation">Installation</a></li>
 <li><a class="reference internal" href="#usage">Usage</a></li>
-<li><a class="reference internal" href="#class-description">Class Description</a></li>
+<li><a class="reference internal" href="#environment-options">Environment options</a></li>
 </ul>
 </li>
 </ul>

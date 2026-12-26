@@ -26,15 +26,20 @@ env.close()
 
 ## Multi-agent
 
-Multi-agent [PettingZoo](https://pettingzoo.farama.org) environments can be loaded via Shimmy `Compatibility` wrappers.
+Install `shimmy[openspiel]` or `shimmy[dm-control-multi-agent]`. Importing
+`shimmy` registers the installed backends with [PettingZoo](https://pettingzoo.farama.org)
+1.27 or later. Replace direct compatibility class calls with `pettingzoo.make`.
+To wrap an existing game or soccer environment, pass it as `env=`.
 
 ### AEC Environments
 
 Load the environment:
 
 ```python
-from shimmy import OpenSpielCompatibilityV0
-env = OpenSpielCompatibilityV0(game_name="backgammon", render_mode="human")
+import pettingzoo
+import shimmy
+
+env = pettingzoo.make("aec", "open_spiel/compatibility-env-v0", game_name="backgammon", render_mode="human")
 ```
 
 Run the environment:
@@ -57,17 +62,18 @@ env.close()
 Load the environment:
 
 ```python
-from shimmy import DmControlMultiAgentCompatibilityV0
+import pettingzoo
+import shimmy
 from dm_control.locomotion import soccer as dm_soccer
 
 env = dm_soccer.load(team_size=2)
-env = DmControlMultiAgentCompatibilityV0(env)
+env = pettingzoo.make("parallel", "dm_control/multi-agent-compatibility-env-v0", env=env)
 ```
 
 Run the environment:
 
 ```python
-observations = env.reset()
+observations, infos = env.reset()
 while env.agents:
     actions = {agent: env.action_space(agent).sample() for agent in env.agents}
     observations, rewards, terminations, truncations, infos = env.step(actions)
