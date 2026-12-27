@@ -6,6 +6,7 @@ import warnings
 
 import gym as openai_gym
 import gymnasium
+import numpy as np
 import pytest
 from gym.spaces import Box as openai_Box
 from gymnasium.error import Error
@@ -137,6 +138,16 @@ def test_convert_discrete_space_preserves_start():
     assert isinstance(converted, gymnasium.spaces.Discrete)
     assert converted.n == 5
     assert converted.start == 2
+
+
+def test_convert_multidiscrete_space_preserves_dtype():
+    """Actions sampled from a converted MultiDiscrete keep the Gym dtype."""
+    space = openai_gym.spaces.MultiDiscrete([2, 3], dtype=np.int16)
+    converted = shimmy.openai_gym_compatibility._convert_space(space)
+
+    assert isinstance(converted, gymnasium.spaces.MultiDiscrete)
+    assert converted.dtype == space.dtype
+    assert converted.sample().dtype == space.dtype
 
 
 @pytest.mark.skipif(

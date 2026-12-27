@@ -322,7 +322,7 @@ def _convert_space(space: gym.Space) -> gymnasium.Space:
     elif isinstance(space, gym.spaces.Box):
         return Box(low=space.low, high=space.high, shape=space.shape, dtype=space.dtype)
     elif isinstance(space, gym.spaces.MultiDiscrete):
-        return MultiDiscrete(nvec=space.nvec)
+        return MultiDiscrete(nvec=space.nvec, dtype=space.dtype)
     elif isinstance(space, gym.spaces.MultiBinary):
         return MultiBinary(n=space.n)
     elif isinstance(space, gym.spaces.Tuple):
