@@ -7,14 +7,14 @@ Key points for using Shimmy:
 - Install with `pip install shimmy`, plus the extras for the environments you need: `gym-v21`, `gym-v26`, `dm-control`, `dm-control-multi-agent` or `openspiel` (e.g., `pip install "shimmy[dm-control]"`).
 - Single-agent environments are registered with Gymnasium once `shimmy` is imported: `import gymnasium as gym; import shimmy; gym.register_envs(shimmy); env = gym.make("dm_control/acrobot-swingup_sparse-v0")`.
 - Old Gym environments are loaded with `gym.make("GymV21Environment-v0", env_id="CartPole-v1")` or `gym.make("GymV26Environment-v0", env_id=...)`.
-- Multi-agent environments are created with compatibility wrappers that return PettingZoo environments, e.g., `shimmy.OpenSpielCompatibilityV0(game_name="backgammon")` (AEC) and `shimmy.DmControlMultiAgentCompatibilityV0(team_size=2)` (Parallel). AndroidEnv uses `shimmy.AndroidEnvCompatibilityV0`.
+- Import `pettingzoo` and `shimmy` to create multi-agent environments with `pettingzoo.make("aec", "open_spiel/compatibility-env-v0", game_name="backgammon")` (AEC) and `pettingzoo.make("parallel", "dm_control/multi-agent-compatibility-env-v0", team_size=2)` (Parallel). AndroidEnv uses `shimmy.AndroidEnvCompatibilityV0`.
 
 Every page is also available as markdown by replacing the trailing `/` of its URL with `.md` (e.g., https://shimmy.farama.org/content/basic_usage.md), as linked below. These URLs are for the latest release; the docs for the main branch and older releases are at `https://shimmy.farama.org/main/` and `https://shimmy.farama.org/v<version>/`.
 
 ## Introduction
 
 - [Getting Started](https://shimmy.farama.org/content/getting_started.md): Installing Shimmy and its optional dependencies, and the Docker images
-- [Basic Usage](https://shimmy.farama.org/content/basic_usage.md): Loading single-agent environments with `gym.make`, multi-agent AEC and Parallel environments with the compatibility wrappers, and converting between them
+- [Basic Usage](https://shimmy.farama.org/content/basic_usage.md): Loading single-agent environments with `gym.make`, multi-agent AEC and Parallel environments with `pettingzoo.make`, and converting between them
 
 ## Environments
 

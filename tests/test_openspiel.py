@@ -4,14 +4,16 @@
 import pickle
 
 import numpy as np
+import pettingzoo
 import pyspiel
 import pytest
 from gymnasium import spaces
 from gymnasium.utils.env_checker import data_equivalence
 from pettingzoo.test import api_test
 
-from shimmy.openspiel_compatibility import OpenSpielCompatibilityV0
+import shimmy
 
+ENV_ID = "open_spiel/compatibility-env-v0"
 _PASSING_GAMES = [
     "2048",
     "amazons",
@@ -114,12 +116,21 @@ _NON_DEFAULT_LOADABLE_GAMES = [
 ]
 
 
+def test_registry_only():
+    from shimmy import openspiel_compatibility
+
+    assert ENV_ID in pettingzoo.aec_registry
+    assert ENV_ID not in pettingzoo.parallel_registry
+    assert not hasattr(shimmy, "OpenSpielCompatibilityV0")
+    assert not hasattr(openspiel_compatibility, "OpenSpielCompatibilityV0")
+
+
 @pytest.mark.parametrize("game_name", _PASSING_GAMES)
 def test_passing_games(game_name):
     """Tests the conversion of all OpenSpiel environments using the OpenSpielCompatibility wrapper."""
     for _ in range(5):
         env = pyspiel.load_game(game_name)
-        env = OpenSpielCompatibilityV0(env=env, render_mode=None)
+        env = pettingzoo.make("aec", ENV_ID, env=env, render_mode=None)
 
         # Skip api_test for Text observation spaces: PettingZoo's api_test
         # assumes all leaf spaces have .dtype, but Text spaces return plain strings.
@@ -147,7 +158,7 @@ def test_failing_games(game_name):
 @pytest.mark.parametrize("game_name", _PASSING_GAMES)
 def test_loading_env(game_name):
     """Tests the loading of all OpenSpiel environments using the OpenSpielCompatibility wrapper."""
-    env = OpenSpielCompatibilityV0(game_name=game_name, render_mode=None)
+    env = pettingzoo.make("aec", ENV_ID, game_name=game_name, render_mode=None)
 
     # Skip api_test for Text observation spaces: PettingZoo's api_test
     # assumes all leaf spaces have .dtype, but Text spaces return plain strings.
@@ -165,7 +176,7 @@ def test_loading_env(game_name):
 
 def test_observation_after_final_move():
     """Tests that observe() shows the terminal state after the game has ended."""
-    env = OpenSpielCompatibilityV0(game_name="tic_tac_toe")
+    env = pettingzoo.make("aec", ENV_ID, game_name="tic_tac_toe", render_mode=None)
     env.reset(seed=42)
 
     for action in [0, 3, 1, 4, 2]:
@@ -186,8 +197,8 @@ def test_seeding(game_name):
     env2 = pyspiel.load_game(game_name)
 
     # convert the environment
-    env1 = OpenSpielCompatibilityV0(env1, render_mode=None)
-    env2 = OpenSpielCompatibilityV0(env2, render_mode=None)
+    env1 = pettingzoo.make("aec", ENV_ID, env=env1, render_mode=None)
+    env2 = pettingzoo.make("aec", ENV_ID, env=env2, render_mode=None)
     env1.reset(seed=42)
     env2.reset(seed=42)
 
@@ -228,7 +239,7 @@ def test_seeding(game_name):
 def test_pickle(game_name):
     """Tests that environments using the OpenSpielCompatibility wrapper can be serialized and deserialized with pickle."""
     env1 = pyspiel.load_game(game_name)
-    env1 = OpenSpielCompatibilityV0(env1, render_mode=None)
+    env1 = pettingzoo.make("aec", ENV_ID, env=env1, render_mode=None)
 
     env2 = pickle.loads(pickle.dumps(env1))
 
@@ -281,7 +292,7 @@ def test_pickle(game_name):
 )
 def test_full_game_terminates_without_truncation(game_name, actions):
     """Tests that chance outcomes and the final decision do not cause truncation."""
-    env = OpenSpielCompatibilityV0(game_name=game_name, render_mode=None)
+    env = pettingzoo.make("aec", ENV_ID, game_name=game_name, render_mode=None)
     env.reset(seed=42)
 
     for action in actions:

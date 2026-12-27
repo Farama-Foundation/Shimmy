@@ -1,35 +1,36 @@
 [![Python](https://img.shields.io/pypi/pyversions/shimmy.svg)](https://pypi.org/project/shimmy/)
-[![PyPI Version](https://img.shields.io/pypi/v/shimmy)](https://pypi.org/project/shimmy)
+[![PyPI version](https://img.shields.io/pypi/v/shimmy.svg)](https://pypi.org/project/shimmy/)
+[![Tests](https://img.shields.io/github/actions/workflow/status/Farama-Foundation/Shimmy/run-tests.yml?branch=main&label=tests)](https://github.com/Farama-Foundation/Shimmy/actions/workflows/run-tests.yml)
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-brightgreen?logo=pre-commit&logoColor=white)](https://pre-commit.com/)
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
-[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.8140744-blue)](https://doi.org/10.5281/zenodo.8140744)
 
 <p align="center">
-    <a href = "https://shimmy.farama.org/" target = "_blank"><picture>
+  <a href="https://shimmy.farama.org/">
+    <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/_static/img/shimmy-text-transparent-white.png">
       <source media="(prefers-color-scheme: light)" srcset="docs/_static/img/shimmy-text-transparent.png">
       <img alt="Shimmy" src="https://raw.githubusercontent.com/Farama-Foundation/Shimmy/main/docs/_static/img/shimmy-text-transparent.png" width="500px">
-    </picture> </a>
+    </picture>
+  </a>
 </p>
 
-Shimmy is an API conversion tool providing [Gymnasium](https://github.com/farama-Foundation/gymnasium) and [PettingZoo](https://github.com/farama-Foundation/pettingZoo/) bindings for popular external reinforcement learning environments.
+Shimmy adapts external reinforcement learning environments to the [Gymnasium](https://gymnasium.farama.org/) and [PettingZoo](https://pettingzoo.farama.org/) APIs.
 
-The documentation website is at [shimmy.farama.org](https://shimmy.farama.org/) and we have a public discord server (which we also use to coordinate development work) that you can join here: https://discord.gg/nhvKkYa6qX
+[Documentation](https://shimmy.farama.org/) · [PyPI](https://pypi.org/project/shimmy/) · [DOI](https://doi.org/10.5281/zenodo.8140744) · [Contributing](CONTRIBUTING.md) · [Issues](https://github.com/Farama-Foundation/Shimmy/issues) · [Farama Discord](https://discord.gg/PfR7a79FpQ)
 
 ## Supported APIs
 
-### [OpenAI Gym](http://shimmy.farama.org/contents/gym/)
+### [OpenAI Gym](https://shimmy.farama.org/environments/gym/)
 - Bindings to convert [OpenAI Gym](https://github.com/openai/gym) environments to [Gymnasium](https://gymnasium.farama.org/).
 
-### [DeepMind Control](http://shimmy.farama.org/contents/dm_control/)
+### [DeepMind Control](https://shimmy.farama.org/environments/dm_control/)
 - Bindings to convert [DM Control](https://github.com/deepmind/dm_control/) environments to [Gymnasium](https://gymnasium.farama.org/).
 
-### [DeepMind Control: Multi-Agent](http://shimmy.farama.org/contents/dm_multi/)
+### [DeepMind Control: Multi-Agent](https://shimmy.farama.org/environments/dm_multi/)
 - Bindings to convert [DM Control Soccer](https://github.com/deepmind/dm_control/blob/main/dm_control/locomotion/soccer/README.md) environments to [PettingZoo](https://pettingzoo.farama.org/).
 
-### [OpenSpiel](shimmy.farama.org/contents/open_spiel/)
+### [OpenSpiel](https://shimmy.farama.org/environments/open_spiel/)
 - Bindings to convert [OpenSpiel](https://github.com/deepmind/open_spiel) environments to [PettingZoo](https://pettingzoo.farama.org/).
-
 
 ## Installation and Usage
 
@@ -39,27 +40,22 @@ pip install shimmy
 ```
 To install required dependencies for environments, specify them as follows:
 ```
-pip install shimmy[dm-control]
+pip install "shimmy[dm-control]"
 ```
 
 Choices: `gym-v21`, `gym-v26`, `dm-control`, `dm-control-multi-agent`, `openspiel`
 
-### Python version support
+### Compatibility of optional dependencies
 
-The underlying environment libraries impose ceilings that Shimmy itself cannot lift:
+Some extras have stricter Python requirements than Shimmy itself. If an extra is incompatible with your interpreter, install it in a separate virtual environment with a compatible Python release.
 
-| Extra | Highest supported Python | Why |
-|---|---|---|
-| `gym-v21` | 3.11 | gym 0.21.0 needs `setuptools==65.5.0`, which calls `pkgutil.ImpImporter` — removed in Python 3.12. Also needs `pip<24.1` to accept its malformed metadata. |
-| `gym-v26` | 3.12 | pins `numpy<2.0`; NumPy 1.26 ships wheels only through cp312. On newer Python pip falls back to building NumPy 1.x from source, which is slow and not guaranteed to work. |
-| `dm-control`, `dm-control-multi-agent` | 3.12 | `labmaze` (transitive via `dm_control`) currently ships no wheels beyond cp312. |
-| `openspiel` | 3.14 | `open_spiel` publishes wheels through cp314. |
+- `gym-v21` needs `setuptools==65.5.0` and `pip<24.1` to install Gym 0.21.0. That setuptools release relies on `pkgutil.ImpImporter`.
+- `gym-v26` pins `numpy<2.0`. Without a compatible wheel, pip may try to build NumPy from source.
+- For `dm-control` and `dm-control-multi-agent`, check wheel availability for `labmaze`. For `openspiel`, check `open_spiel`.
 
-If you need a newer Python than an extra supports, use a separate virtual environment for that extra.
+## Basic usage
 
-## At a glance
-
-This is an example of using Shimmy to convert DM Control environments into a Gymnasium compatible environment:
+This is an example of using Shimmy to convert DM Control environments into a Gymnasium-compatible environment:
 
 ```python
 import gymnasium as gym
@@ -87,9 +83,25 @@ dm_control/acrobot-swingup-v0
 
 See [Basic Usage](https://shimmy.farama.org/content/basic_usage/) for more information.
 
+### Multi-agent environments
+
+Install the corresponding extra (`shimmy[openspiel]` or `shimmy[dm-control-multi-agent]`).
+Import Shimmy to register the installed backends with PettingZoo 1.27 or later.
+Use `pettingzoo.make` in place of the compatibility class constructors.
+
+```python
+import pettingzoo
+import shimmy
+
+game = pettingzoo.make("aec", "open_spiel/compatibility-env-v0", game_name="tic_tac_toe")
+soccer = pettingzoo.make("parallel", "dm_control/multi-agent-compatibility-env-v0", team_size=2)
+```
+
+To adapt an existing environment, pass `env=...` in place of `game_name` or `team_size`.
+
 ## Project Maintainers
 
-Project Manager: [Mark Towers](https://github.com/pseudo-rnd-thoughts/)
+Project Manager: [Jin Huang](https://github.com/Trenza1ore)
 
 Maintenance for this project is also contributed by the broader Farama team: [farama.org/team](https://farama.org/team).
 

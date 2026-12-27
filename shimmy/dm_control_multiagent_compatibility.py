@@ -69,7 +69,7 @@ def _unravel_ma_timestep(timestep: dm_env.TimeStep, agents: list[AgentID]) -> tu
     )
 
 
-class DmControlMultiAgentCompatibilityV0(ParallelEnv, EzPickle):
+class _DmControlMultiAgentCompatibilityV0(ParallelEnv, EzPickle):
     """This compatibility wrapper converts multi-agent dm-control environments, primarily soccer, into a PettingZoo environment.
 
     Dm-control is DeepMind's software stack for physics-based simulation and Reinforcement Learning environments,

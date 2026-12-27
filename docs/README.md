@@ -1,11 +1,11 @@
-# PettingZoo docs
+# Shimmy documentation
 
 This folder contains the documentation for [Shimmy](https://github.com/Farama-Foundation/Shimmy).
 
 For more information about how to contribute to the documentation go to our [CONTRIBUTING.md](https://github.com/Farama-Foundation/Shimmy/blob/main/CONTRIBUTING.md)
 ## Build the Documentation
 
-Install the required packages and PettingZoo:
+From the Shimmy repository root, install Shimmy and the documentation dependencies:
 
 ```
 pip install -e .

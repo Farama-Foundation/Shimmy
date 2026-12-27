@@ -1,8 +1,9 @@
-"""Registers environments within gymnasium for optional modules."""
+"""Registers environments with Gymnasium and PettingZoo for optional modules."""
 
 from __future__ import annotations
 
 from functools import partial
+from importlib.util import find_spec
 from typing import Any, Callable
 
 import numpy as np
@@ -146,3 +147,25 @@ def register_gymnasium_envs():
 
     _register_dm_control_envs()
     _register_android_envs()
+
+
+def _register_pettingzoo_envs():
+    """Register installed multi-agent backends without importing their adapters."""
+    try:
+        from pettingzoo import register as pz_register
+    except ImportError:
+        # Single-agent installs do not require PettingZoo or its registry.
+        return
+
+    if find_spec("pyspiel") is not None:
+        pz_register(
+            "aec",
+            "open_spiel/compatibility-env-v0",
+            entry_point="shimmy.openspiel_compatibility:_OpenSpielCompatibilityV0",
+        )
+    if find_spec("dm_control") is not None:
+        pz_register(
+            "parallel",
+            "dm_control/multi-agent-compatibility-env-v0",
+            entry_point="shimmy.dm_control_multiagent_compatibility:_DmControlMultiAgentCompatibilityV0",
+        )
