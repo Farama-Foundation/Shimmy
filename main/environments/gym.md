@@ -176,7 +176,7 @@ Closes the environment.
 
 ### shimmy.openai_gym_compatibility.\_strip_default_wrappers(env: gym.Env) → gym.Env
 
-Strips builtin wrappers from the environment.
+Adapt legacy Gym’s NumPy references and strip its builtin wrappers.
 
 * **Parameters:**
   **env** – the environment to strip builtin wrappers from

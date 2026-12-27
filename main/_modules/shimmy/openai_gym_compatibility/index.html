@@ -340,9 +340,11 @@
 <span class="c1"># pyright: reportGeneralTypeIssues=false, reportPrivateImportUsage=false</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Protocol</span><span class="p">,</span> <span class="n">runtime_checkable</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">gymnasium</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gymnasium</span><span class="w"> </span><span class="kn">import</span> <span class="n">error</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gymnasium.core</span><span class="w"> </span><span class="kn">import</span> <span class="n">ActType</span><span class="p">,</span> <span class="n">ObsType</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gymnasium.error</span><span class="w"> </span><span class="kn">import</span> <span class="n">MissingArgument</span>
@@ -674,10 +676,21 @@
 
 
 
+<span class="k">class</span><span class="w"> </span><span class="nc">_GymNumpy</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Expose NumPy 1.x names only to legacy Gym modules that still use them."""</span>
+
+    <span class="n">bool8</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">bool_</span>
+    <span class="n">float_</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">float64</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__getattr__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Delegate all other names to the installed NumPy."""</span>
+        <span class="k">return</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">np</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span>
+
+
 <div class="viewcode-block" id="_strip_default_wrappers">
 <a class="viewcode-back" href="../../../environments/gym/#shimmy.openai_gym_compatibility._strip_default_wrappers">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">_strip_default_wrappers</span><span class="p">(</span><span class="n">env</span><span class="p">:</span> <span class="n">gym</span><span class="o">.</span><span class="n">Env</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">gym</span><span class="o">.</span><span class="n">Env</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Strips builtin wrappers from the environment.</span>
+<span class="w">    </span><span class="sd">"""Adapt legacy Gym's NumPy references and strip its builtin wrappers.</span>
 
 <span class="sd">    Args:</span>
 <span class="sd">        env: the environment to strip builtin wrappers from</span>
@@ -685,6 +698,13 @@
 <span class="sd">    Returns:</span>
 <span class="sd">        The environment without builtin wrappers</span>
 <span class="sd">    """</span>
+    <span class="c1"># Gym 0.26's checker reads np.bool8, and both supported versions of</span>
+    <span class="c1"># Acrobot read np.float_. Keep the real NumPy namespace untouched.</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"gym.utils.passive_env_checker"</span><span class="p">,</span> <span class="s2">"gym.envs.classic_control.acrobot"</span><span class="p">):</span>
+        <span class="n">module</span> <span class="o">=</span> <span class="n">sys</span><span class="o">.</span><span class="n">modules</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">module</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">module</span><span class="p">,</span> <span class="s2">"np"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span> <span class="ow">is</span> <span class="n">np</span><span class="p">:</span>
+            <span class="nb">vars</span><span class="p">(</span><span class="n">module</span><span class="p">)[</span><span class="s2">"np"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_GymNumpy</span><span class="p">()</span>
+
     <span class="n">default_wrappers</span> <span class="o">=</span> <span class="p">()</span>
     <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">gym</span><span class="o">.</span><span class="n">wrappers</span><span class="p">,</span> <span class="s2">"render_collection"</span><span class="p">):</span>
         <span class="n">default_wrappers</span> <span class="o">+=</span> <span class="p">(</span><span class="n">gym</span><span class="o">.</span><span class="n">wrappers</span><span class="o">.</span><span class="n">render_collection</span><span class="o">.</span><span class="n">RenderCollection</span><span class="p">,)</span>
