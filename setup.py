@@ -65,7 +65,7 @@ setup(
     keywords=["Reinforcement Learning", "game", "RL", "AI"],
     python_requires=">=3.11",
     packages=find_packages(),
-    install_requires=["numpy>=1.18.0", "gymnasium>=1.0.0"],
+    install_requires=["numpy>=1.18.0", "gymnasium>=1.1.0"],
     tests_require=extras["testing"],
     extras_require=extras,
     classifiers=[
