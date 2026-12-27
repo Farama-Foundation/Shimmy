@@ -3,9 +3,11 @@
 # pyright: reportGeneralTypeIssues=false, reportPrivateImportUsage=false
 from __future__ import annotations
 
+import sys
 from typing import Any, Protocol, runtime_checkable
 
 import gymnasium
+import numpy as np
 from gymnasium import error
 from gymnasium.core import ActType, ObsType
 from gymnasium.error import MissingArgument
@@ -289,8 +291,19 @@ class GymV21CompatibilityV0(gymnasium.Env[ObsType, ActType]):
         return str(self)
 
 
+class _GymNumpy:
+    """Expose NumPy 1.x names only to legacy Gym modules that still use them."""
+
+    bool8 = np.bool_
+    float_ = np.float64
+
+    def __getattr__(self, name: str) -> Any:
+        """Delegate all other names to the installed NumPy."""
+        return getattr(np, name)
+
+
 def _strip_default_wrappers(env: gym.Env) -> gym.Env:
-    """Strips builtin wrappers from the environment.
+    """Adapt legacy Gym's NumPy references and strip its builtin wrappers.
 
     Args:
         env: the environment to strip builtin wrappers from
@@ -298,6 +311,13 @@ def _strip_default_wrappers(env: gym.Env) -> gym.Env:
     Returns:
         The environment without builtin wrappers
     """
+    # Gym 0.26's checker reads np.bool8, and both supported versions of
+    # Acrobot read np.float_. Keep the real NumPy namespace untouched.
+    for name in ("gym.utils.passive_env_checker", "gym.envs.classic_control.acrobot"):
+        module = sys.modules.get(name)
+        if module is not None and getattr(module, "np", None) is np:
+            vars(module)["np"] = _GymNumpy()
+
     default_wrappers = ()
     if hasattr(gym.wrappers, "render_collection"):
         default_wrappers += (gym.wrappers.render_collection.RenderCollection,)

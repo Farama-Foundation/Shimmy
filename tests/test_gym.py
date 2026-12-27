@@ -6,6 +6,7 @@ import warnings
 
 import gym as openai_gym
 import gymnasium
+import numpy as np
 import pytest
 from gym.spaces import Box as openai_Box
 from gymnasium.error import Error
@@ -30,9 +31,6 @@ CHECK_ENV_IGNORE_WARNINGS = [
         "Gym v21 environment do not accept options as a reset parameter, options={}",
     ]
 ]
-CHECK_ENV_IGNORE_WARNINGS.append(
-    "`np.bool8` is a deprecated alias for `np.bool_`.  (Deprecated NumPy 1.24)"
-)
 
 # Gym V26 introduced render_mode / the new step API; V21 uses the legacy API.
 if openai_gym.__version__ >= "0.26":
@@ -53,6 +51,18 @@ else:
         for env_id in openai_gym.envs.registry.env_specs
         if "classic_control" in openai_gym.envs.registry.spec(env_id).entry_point
     ]
+
+
+def test_gym_numpy_aliases_stay_local():
+    """Acrobot and the Gym 0.26 checker must work without modifying NumPy."""
+    env = gymnasium.make(GYM_COMPAT_ENV_ID, env_id="Acrobot-v1")
+    try:
+        env.reset(seed=0)
+        env.step(0)
+        assert "float_" not in vars(np)
+        assert "bool8" not in vars(np)
+    finally:
+        env.close()
 
 
 @pytest.mark.parametrize(
