@@ -36,11 +36,11 @@ header_count, long_description = get_description()
 extras = {
     "gym-v21": ["gym==0.21.0", "pyglet==1.5.11"],
     "gym-v26": ["gym==0.26.2"],
-    "dm-control": ["dm-control>=1.0.10", "imageio", "h5py>=3.7.0"],
+    "dm-control": ["dm-control>=1.0.10", "imageio", "h5py>=3.11.0"],
     "dm-control-multi-agent": [
         "dm-control>=1.0.10",
         "imageio",
-        "h5py>=3.7.0",
+        "h5py>=3.11.0",
         "pettingzoo>=1.27.0",
         "protobuf<4",
     ],
