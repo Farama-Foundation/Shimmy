@@ -3,6 +3,7 @@
 # pyright: reportGeneralTypeIssues=false
 import pickle
 
+import numpy as np
 import pettingzoo
 import pyspiel
 import pytest
@@ -170,6 +171,21 @@ def test_loading_env(game_name):
         observation, reward, termination, truncation, info = env.last()
         action = env.action_space(agent).sample(mask=info["action_mask"])
         env.step(action)
+    env.close()
+
+
+def test_observation_after_final_move():
+    """Tests that observe() shows the terminal state after the game has ended."""
+    env = pettingzoo.make("aec", ENV_ID, game_name="tic_tac_toe", render_mode=None)
+    env.reset(seed=42)
+
+    for action in [0, 3, 1, 4, 2]:
+        env.step(action)
+
+    assert env.game_state.is_terminal()
+    for i, agent in enumerate(env.possible_agents):
+        expected = np.reshape(env.game_state.observation_tensor(i), (3, 3, 3))
+        np.testing.assert_array_equal(env.observe(agent), expected)
     env.close()
 
 
