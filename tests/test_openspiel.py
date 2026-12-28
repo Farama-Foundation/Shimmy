@@ -287,3 +287,28 @@ def test_full_game_terminates_without_truncation(game_name, actions):
     assert all(env.terminations.values())
     assert not any(env.truncations.values())
     env.close()
+
+
+@pytest.mark.parametrize("game_name", ["coop_box_pushing", "laser_tag"])
+def test_simultaneous_rewards_counted_once(game_name):
+    """Tests that agents get each reward once in games where they act at the same time."""
+    env = pettingzoo.make("aec", ENV_ID, game_name=game_name, render_mode=None)
+    env.reset(seed=42)
+
+    total_rewards = [0.0] * env.num_agents
+    while not env.game_state.is_terminal():
+        agent = env.agent_selection
+        _, reward, _, _, info = env.last()
+        total_rewards[env.agent_name_id_mapping[agent]] += reward
+
+        action_space = env.action_space(agent)
+        action_space.seed(len(env.game_state.history()))
+        env.step(action_space.sample(mask=info["action_mask"]))
+
+    # the rewards of the final move, which no agent has seen yet
+    for i, agent in enumerate(env.possible_agents):
+        total_rewards[i] += env.rewards[agent]
+
+    assert any(env.game_state.returns())
+    assert total_rewards == pytest.approx(env.game_state.returns())
+    env.close()
