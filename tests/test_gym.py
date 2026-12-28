@@ -149,6 +149,16 @@ def test_convert_discrete_space_preserves_start():
     assert converted.start == 2
 
 
+def test_convert_multidiscrete_space_preserves_dtype():
+    """Actions sampled from a converted MultiDiscrete keep the Gym dtype."""
+    space = openai_gym.spaces.MultiDiscrete([2, 3], dtype=np.int16)
+    converted = shimmy.openai_gym_compatibility._convert_space(space)
+
+    assert isinstance(converted, gymnasium.spaces.MultiDiscrete)
+    assert converted.dtype == space.dtype
+    assert converted.sample().dtype == space.dtype
+
+
 @pytest.mark.skipif(
     openai_gym.__version__ < "0.25",
     reason="gym.spaces.Graph was added in gym 0.25",

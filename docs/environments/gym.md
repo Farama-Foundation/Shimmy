@@ -32,6 +32,8 @@ pip install shimmy[gym-v21]
 
 ## Usage
 
+Both wrappers preserve the integer dtype of Gym `MultiDiscrete` spaces. For example, if the original action space uses `int16`, `env.action_space.sample()` also returns an `int16` array.
+
 Load a Gym V21 environment:
 ```python
 import gymnasium as gym
