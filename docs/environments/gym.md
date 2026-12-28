@@ -32,6 +32,8 @@ pip install shimmy[gym-v21]
 
 ## Usage
 
+Both wrappers preserve the key order of Gym `Dict` spaces so that flattened observations and actions keep their original feature order.
+
 Load a Gym V21 environment:
 ```python
 import gymnasium as gym
