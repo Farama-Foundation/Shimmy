@@ -146,6 +146,27 @@ def test_render_returns_pixels():
     env.close()
 
 
+def test_render_list_mode():
+    """`gym.make` supports `rgb_array_list` for the compatibility env."""
+    import shimmy  # noqa: F401
+
+    env = gymnasium.make(
+        "android_env/compatibility-env-v0",
+        env=_FakeAndroidEnv(),
+        render_mode="rgb_array_list",
+        disable_env_checker=True,
+    )
+    env.reset(seed=0)
+    for _ in range(2):
+        env.step(env.action_space.sample())
+    frames = env.render()
+
+    assert isinstance(frames, list) and len(frames) == 3
+    assert all(np.shape(f) == (4, 4, 3) for f in frames)
+
+    env.close()
+
+
 def test_compatibility_env_registered():
     """The generic compatibility env id is registered on `import shimmy`."""
     from gymnasium.envs.registration import registry
