@@ -173,6 +173,38 @@ def test_loading_env(game_name):
     env.close()
 
 
+@pytest.mark.parametrize(
+    "game",
+    [
+        pyspiel.load_game("go(board_size=9)"),
+        pyspiel.load_game("kuhn_poker(players=3)"),
+        pyspiel.load_game("hanabi(players=3)"),
+        pyspiel.load_game("deep_sea(size=4)"),
+        pyspiel.load_game("negotiation(num_items=4)"),
+        pyspiel.load_game("misere(game=tic_tac_toe())"),
+        # OpenSpiel cannot load this one by name
+        pyspiel.create_matrix_game([[3, 0], [5, 1]], [[3, 5], [0, 1]]),
+    ],
+    ids=lambda game: game.get_type().short_name,
+)
+@pytest.mark.parametrize("seed", [None, 42])
+def test_reset_keeps_game(game, seed):
+    """Tests that reset() keeps the parameters of a game that was passed with `env`."""
+    env = pettingzoo.make("aec", ENV_ID, env=game, render_mode=None)
+
+    # the second reset has no seed, so it must not keep the seed of the first one
+    for reset_seed in [seed, None]:
+        env.reset(seed=reset_seed)
+
+        assert env.game_state.num_players() == game.num_players()
+        for agent in env.agents:
+            assert env.action_space(agent).n == game.num_distinct_actions()
+            assert env.observe(agent) in env.observation_space(agent)
+
+    assert str(env.game_state.get_game()) == str(game)
+    env.close()
+
+
 @pytest.mark.parametrize("game_name", _PASSING_GAMES)
 def test_seeding(game_name):
     """Tests the seeding of the OpenSpielCompatibility wrapper."""
